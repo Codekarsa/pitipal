@@ -1,116 +1,50 @@
-# Welcome to your Lovable project
+# Pitipal
 
-## Project info
+A money app with pockets, spend tracking, and investment tracking. Live at [pitipal.codekarsa.com](https://pitipal.codekarsa.com).
 
-**URL**: https://lovable.dev/projects/09e802dd-a8fe-4c66-a073-9aae898d2747
+## Stack
 
-## How can I edit this code?
+- Vite, React 18, TypeScript
+- Tailwind CSS and shadcn/ui
+- Supabase: auth, Postgres, and the `monthly-rollover` edge function
+- Hosted on Cloudflare
 
-There are several ways of editing your application.
+## Local development
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/09e802dd-a8fe-4c66-a073-9aae898d2747) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js 22 and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm ci
+npm run dev        # http://localhost:8080
 ```
 
-**Edit a file directly in GitHub**
+The app reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `GA_MEASUREMENT_ID` from the
+process environment when Vite starts or builds (see `vite.config.ts`). See
+`.env.example` for the variables used by the scripts. Never commit credentials.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Commands
 
-**Use GitHub Codespaces**
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server on port 8080 |
+| `npm run lint` | Run ESLint |
+| `npx vite build` | Frontend-only production build |
+| `npm run build` | Runs `db:sync` first, then builds. `db:sync` applies pending migrations and the seed when `SUPABASE_DB_URL` is set |
+| `npm run db:sync` | Check and apply Supabase migrations and seed |
+| `npm run test:e2e` | Playwright browser tests, local Supabase only |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project layout
 
-## What technologies are used for this project?
+- `src/components/<feature>/`: UI grouped by feature (auth, dashboard, pockets, portfolio, transactions, settings, landing); `src/components/ui/` holds shadcn components
+- `src/pages/`, `src/hooks/`, `src/lib/`, `src/utils/`
+- `src/integrations/supabase/`: client and generated types
+- `supabase/migrations/`, `supabase/seed.sql`, `supabase/functions/monthly-rollover/`
+- `scripts/`: database sync and audit scripts
+- `tests/`: Playwright specs and database tests
 
-This project is built with:
+## Contributing
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-- Supabase (Backend & Database)
-
-## Supabase Setup
-
-This project uses Supabase for backend functionality (authentication, database, etc.).
-
-### Quick Start (Demo Instance)
-
-The project comes pre-configured with a demo Supabase instance. Just run:
-
-```sh
-npm run dev
-```
-
-The demo instance is safe for testing and development. The credentials are hardcoded in `src/integrations/supabase/client.ts`.
-
-### Using Your Own Supabase Instance (Optional)
-
-If you want to use your own Supabase project:
-
-1. **Create a Supabase project** at [https://supabase.com](https://supabase.com)
-
-2. **Get your credentials** from Project Settings → API:
-   - Project URL
-   - Anon/Public Key
-
-3. **Update the credentials** in `src/integrations/supabase/client.ts`:
-   ```typescript
-   const SUPABASE_URL = "your_project_url";
-   const SUPABASE_PUBLISHABLE_KEY = "your_anon_key";
-   ```
-
-4. **Run the database migrations** located in `supabase/migrations/` to set up the schema
-
-5. **(Optional)** Use environment variables:
-   - Copy `.env.example` to `.env`
-   - Add your credentials to `.env`
-   - Update `client.ts` to use `import.meta.env.VITE_SUPABASE_URL`
-
-**Note:** The Supabase anon/public key is safe to expose in client-side code - it's designed for this purpose and protected by Row Level Security (RLS) policies.
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/09e802dd-a8fe-4c66-a073-9aae898d2747) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Agent and contributor rules are in [CLAUDE.md](CLAUDE.md).
 
 ## Currency onboarding and browser tests
 

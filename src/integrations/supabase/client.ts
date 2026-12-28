@@ -2,13 +2,9 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-// Demo Supabase credentials (safe for public use - anon key is client-side safe)
-// These are hardcoded to work with Lovable's preview environment
-// 
-// To use your own Supabase instance:
-// 1. Create a new project at https://supabase.com
-// 2. Replace the values below with your project's URL and anon key
-// 3. Update the database schema to match (see supabase/migrations/)
+// Supabase URL and anon key are injected at build time from the process
+// environment (see vite.config.ts). The anon key is safe in client code and
+// is protected by Row Level Security policies.
 const SUPABASE_URL = process.env.SUPABASE_URL as string;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_ANON_KEY as string;
 
