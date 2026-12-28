@@ -5,8 +5,7 @@
  *
  * Requires SUPABASE_DB_URL (direct Postgres connection string) — DDL cannot
  * run through the anon-key REST API. Without it the check is skipped with a
- * warning so environments that build without database access (e.g. Lovable)
- * keep working.
+ * warning so environments that build without database access keep working.
  *
  * Applied migrations are tracked in supabase_migrations.schema_migrations —
  * the same table the Supabase CLI uses, so this stays compatible with
@@ -14,7 +13,7 @@
  * supabase_migrations.seed_history and re-run when supabase/seed.sql changes.
  *
  * First run against a database whose migration history was applied outside
- * this script (e.g. by Lovable) needs a one-time baseline so historical
+ * this script needs a one-time baseline so historical
  * migrations are marked applied without re-running:
  *   npm run db:sync -- --baseline <last-applied-version>
  */
@@ -115,7 +114,7 @@ async function main() {
     if (rows[0].n > 0) {
       console.error(
         '❌ This database has tables but no tracked migrations.\n' +
-        '   Its history was applied outside db-sync (e.g. by Lovable/Supabase).\n' +
+        '   Its history was applied outside db-sync (e.g. through the Supabase dashboard).\n' +
         '   Mark already-applied migrations once with:\n' +
         '     npm run db:sync -- --baseline <version>\n' +
         '   using the version of the NEWEST migration already applied in this\n' +
