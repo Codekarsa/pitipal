@@ -201,7 +201,7 @@ const en = {
 };
 
 const id: typeof en = {
-  skipToContent: "Langsung ke konten",
+  skipToContent: "Langsung ke isi halaman",
   homeLabel: "Beranda Pitipal",
   mainNavLabel: "Navigasi utama",
   languageLabel: "Bahasa",
@@ -215,76 +215,75 @@ const id: typeof en = {
   getStarted: "Mulai",
   getStartedFree: "Mulai gratis",
   hero: {
-    badge: "Biar urusan duit sehari-hari lebih jelas",
-    title: ["Tahu sisa duitmu.", "Jajan jadi tenang."],
+    badge: "Catatan keuangan yang nggak bikin pusing",
+    title: ["Jajan tetap jalan,", "budget tetap aman."],
     description:
-      "Atur budget buat hal-hal yang penting. Catat pengeluaran, lihat sisanya, dan sisain ruang buat yang kamu pengin.",
-    reassurance: "Tanpa kartu kredit. Nggak perlu sambungin rekening bank.",
+      "Bagi budget bulananmu, catat pengeluarannya, dan lihat masih bisa jajan berapa sampai akhir bulan.",
+    reassurance: "Nggak perlu kartu kredit atau sambungin rekening bank.",
     previewLabel: "Intip isi Pitipal · data contoh",
     previewAlt:
-      "Contoh dashboard Pitipal yang nampilin sisa budget, kartu pemasukan dan pengeluaran yang terpisah, grafik tren bulanan, dan transaksi terbaru.",
+      "Contoh dashboard Pitipal: sisa budget, kartu pemasukan dan pengeluaran, grafik tren bulanan, dan transaksi terbaru.",
     previewCaption:
-      "Ini akun contoh, bukan data keuangan asli. Angka di akunmu ngikutin transaksi yang kamu catat.",
+      "Ini cuma akun contoh. Angka di akunmu nanti sesuai transaksi yang kamu catat.",
     highlights: {
-      budgets: "Budget yang masuk akal",
+      budgets: "Budget per kebutuhan",
       csv: "Impor & ekspor CSV",
-      openSource: "Open source dari awal",
+      openSource: "Open source",
     },
   },
   how: {
     badge: "Mulainya gampang",
-    title: ["Stop nebak-nebak.", "Jadi lebih pede."],
+    title: ["Nggak harus jago", "ngatur duit."],
     description:
-      "Nggak perlu spreadsheet yang sempurna. Mulai aja dari satu kantong dan satu transaksi.",
+      "Nggak usah bikin spreadsheet yang rapi dulu. Mulai dari satu kantong dan satu transaksi aja.",
     steps: [
       {
-        title: "Pilih mata uangmu",
-        text: "Atur akun pakai mata uang yang kamu pakai sehari-hari.",
+        title: "Pilih mata uang",
+        text: "Rupiah, atau mata uang lain yang biasa kamu pakai.",
       },
       {
-        title: "Kasih uangmu rencana",
-        text: "Bikin kantong buat belanja dapur, bayar kos, atau liburan berikutnya.",
+        title: "Bagi budget ke kantong",
+        text: "Misalnya buat belanja dapur, bayar kos, atau liburan.",
       },
       {
-        title: "Catat, terus lihat sisanya",
-        text: "Masukin transaksi pertamamu dan lihat kantongmu langsung ke-update.",
+        title: "Catat pengeluaran, cek sisanya",
+        text: "Tiap kamu nyatat transaksi, sisa di kantongnya langsung berubah.",
       },
     ],
   },
   pockets: {
-    eyebrow: "Tiap prioritas punya tempatnya",
-    title: ["Budget kamu.", "Dibagi per kantong."],
+    eyebrow: "Kenalan sama kantong",
+    title: ["Tiap kebutuhan", "ada kantongnya."],
     description:
-      "Kantong itu batas pengeluaran, bukan rekening bank baru. Kasih jatah buat tiap prioritas, terus pantau sisanya sambil jalan.",
+      "Kantong itu jatah pengeluaran, bukan rekening baru. Tentuin jatah buat tiap kebutuhan, nanti kelihatan sisanya tinggal berapa.",
     points: [
-      "Budget, pengeluaran, dan sisanya kelihatan sekilas",
-      "Ulang tiap bulan tanpa nyusun rencana dari nol",
-      "Pilih sendiri sisa budget mau dibawa ke bulan depan atau nggak",
+      "Budget, pengeluaran, sama sisanya langsung kelihatan",
+      "Bisa diulang tiap bulan, nggak perlu bikin dari awal lagi",
+      "Ada sisa? Kamu yang tentuin mau dibawa ke bulan depan atau nggak",
     ],
-    link: "Cari ritme yang cocok",
+    link: "Lihat contohnya",
     card: {
       badge: "Kantong bulanan",
       name: "Belanja dapur",
-      leftLabel: "Sisa yang bisa dipakai",
+      leftLabel: "Sisa budget",
       left: "Rp 2.750.000",
-      budgetLabel: "Budget bulanan",
+      budgetLabel: "Budget bulan ini",
       budget: "Rp 3.000.000",
-      spentLabel: "Pengeluaran tercatat",
+      spentLabel: "Udah kepakai",
       spent: "Rp 250.000",
-      caption:
-        "Cuma contoh · budget 3 juta − terpakai 250 ribu = sisa 2,75 juta",
+      caption: "Contoh aja · budget 3 juta − kepakai 250 ribu = sisa 2,75 juta",
     },
   },
   situations: {
-    badge: "Cocok buat bulan yang kayak gimana pun",
-    title: ["Sedikit lebih teratur.", "Tetap fleksibel."],
-    tabsLabel: "Situasi budgeting",
+    badge: "Tiap bulan ceritanya beda",
+    title: ["Budget rapi,", "hidup tetap santai."],
+    tabsLabel: "Contoh pemakaian",
     scenarios: {
       everyday: {
-        label: "Belanja harian",
-        title: "Jajan kecil-kecil. Gambarannya jadi jelas.",
+        label: "Sehari-hari",
+        title: "Cuma jajan receh, kok jadi banyak?",
         description:
-          "Catat kopi, belanja dapur, atau tagihan bulanan. Masukin tiap pengeluaran ke kantongnya, biar kamu tahu sisanya buat sampai akhir bulan.",
+          "Ngopi, belanja dapur, bayar tagihan, catat aja semuanya. Masukin ke kantongnya masing-masing, biar tahu jatah sampai akhir bulan tinggal berapa.",
         caption: "Contoh transaksi · dicatat manual",
         rows: [
           {
@@ -299,43 +298,43 @@ const id: typeof en = {
           },
           {
             label: "Gaji bulanan",
-            detail: "Pemasukan · dipisah dari pengeluaran",
+            detail: "Pemasukan",
             amount: "+ Rp 8.000.000",
           },
         ],
-        note: "Pemasukan dan pengeluaran dipisah. Budget-mu ngikutin apa yang kamu catat.",
+        note: "Pemasukan dan pengeluaran dicatat terpisah. Sisa budget dihitung dari transaksi yang kamu catat.",
       },
       busy: {
         label: "Lagi sibuk",
-        title: "Minggu yang padat nggak butuh spreadsheet yang ribet.",
+        title: "Belum sempat nyatat? Rapel aja.",
         description:
-          "Masukin beberapa transaksi sekaligus, atau impor dari file CSV. Cek dulu tanggal, kantong, dan totalnya sebelum disimpan.",
-        caption: "Checklist buat ngejar catatan",
+          "Masukin beberapa transaksi sekaligus, atau impor dari file CSV. Sebelum disimpan, cek dulu tanggal, kantong, sama totalnya.",
+        caption: "Cara ngerapel catatan",
         rows: [
           {
-            label: "Tambah beberapa transaksi sekaligus",
-            detail: "Catatanmu tetap ngumpul di satu tempat",
+            label: "Masukin beberapa transaksi",
+            detail: "Sekaligus, nggak perlu satu-satu",
             amount: "01",
           },
           {
-            label: "Impor CSV",
-            detail: "Pakai template atau file kamu sendiri",
+            label: "Atau impor CSV",
+            detail: "Pakai template atau file sendiri",
             amount: "02",
           },
           {
-            label: "Cek dulu sebelum disimpan",
+            label: "Cek dulu, baru simpan",
             detail: "Lihat total dan baris yang ditandai",
             amount: "03",
           },
         ],
-        note: "Pakai tanggal asli transaksinya waktu ngejar catatan hari-hari sebelumnya.",
+        note: "Isi tanggalnya sesuai hari transaksinya, ya, bukan hari kamu nyatat.",
       },
       planning: {
-        label: "Rencana ke depan",
-        title: "Rencanain dari sekarang. Sisain ruang buat yang tak terduga.",
+        label: "Bulan depan",
+        title: "Budget tiga bulan ke depan, tinggal salin.",
         description:
-          "Salin budget satu bulan ke tiga bulan berikutnya, terus sesuaikan tiap bulannya. Kantong yang udah cocok tinggal diulang, nggak perlu mulai dari nol.",
-        caption: "Contoh rencana tiga bulan · budget dasar",
+          "Budget yang udah pas bisa langsung disalin ke tiga bulan berikutnya. Kalau ada bulan yang kebutuhannya beda, tinggal diubah.",
+        caption: "Contoh budget tiga bulan · belum termasuk sisa bulan lalu",
         rows: [
           {
             label: "Bulan pertama",
@@ -353,56 +352,56 @@ const id: typeof en = {
             amount: "Rp 3.000.000",
           },
         ],
-        note: "Sisa bulan lalu baru dikonfirmasi pas bulannya mulai. Itu bukan pemasukan baru.",
+        note: "Sisa bulan sebelumnya baru ditambahin pas bulannya mulai, dan nggak dihitung sebagai pemasukan.",
       },
     },
   },
   faq: {
-    badge: "Beberapa hal yang perlu kamu tahu",
-    title: "Pertanyaannya wajar. Jawabannya jelas.",
+    badge: "FAQ",
+    title: "Yang sering ditanyain",
     questions: [
       {
-        question: "Kantong budget itu apa sih?",
+        question: "Kantong itu apa, sih?",
         answer:
-          "Kantong (di aplikasi namanya pocket) itu jatah yang kamu sisihin di rencanamu buat hal tertentu, misalnya belanja dapur, bayar kos, atau makan di luar. Catat pengeluaran ke kantong itu buat lihat sisanya. Kantong nggak mindahin uang antar rekening bank.",
+          "Kantong itu jatah buat satu kebutuhan, misalnya belanja dapur, bayar kos, atau makan di luar. Tiap ada pengeluaran, catat di kantongnya biar kelihatan sisanya. Uangmu tetap di rekening, nggak dipindahin ke mana-mana. Di aplikasi, namanya “pocket”.",
       },
       {
         question: "Harus sambungin rekening bank?",
         answer:
-          "Nggak. Transaksi kamu catat sendiri atau impor dari file CSV. Ringkasan di Pitipal ngikutin catatan yang kamu masukin, jadi sisa budget itu bukan saldo rekeningmu.",
+          "Nggak perlu. Kamu catat sendiri transaksinya atau impor dari file CSV. Karena hitungannya dari catatanmu, sisa budget di Pitipal bisa beda sama saldo di rekening.",
       },
       {
-        question: "Bisa ngejar catatan beberapa hari sekaligus?",
+        question: "Kalau beberapa hari lupa nyatat, gimana?",
         answer:
-          "Bisa. Pakai Add multiple buat masukin beberapa transaksi sekaligus, atau impor CSV kalau daftarnya panjang. Tetap pakai tanggal asli tiap transaksi dan cek totalnya sebelum disimpan.",
+          "Tinggal dirapel. Pakai “Add multiple” buat masukin beberapa transaksi sekaligus, atau impor CSV kalau transaksinya banyak. Isi tanggalnya sesuai hari transaksinya, terus cek totalnya sebelum disimpan.",
       },
       {
-        question: "Sisa budget bulan lalu ke mana?",
+        question: "Kalau budget bulan lalu masih sisa, gimana?",
         answer:
-          "Kamu pilih aturan rollover buat tiap kantong: reset, bawa semua sisanya, atau bawa sekian persen. Kalau sisanya dibawa, jatah bulan ini jadi budget dasar ditambah sisa yang boleh dibawa, bukan otomatis dobel. Contohnya, budget dasar 3 juta ditambah sisa 500 ribu berarti kamu punya 3,5 juta buat dipakai. Sisa yang dibawa itu bukan pemasukan.",
+          "Bisa kamu atur di tiap kantong: mulai lagi dari jatah awal, bawa semua sisanya, atau bawa sekian persen aja. Misalnya jatahmu 3 juta dan ada sisa 500 ribu yang dibawa, berarti bulan ini kamu punya 3,5 juta. Sisa ini nggak dihitung sebagai pemasukan.",
       },
       {
-        question: "Pitipal gratis dan open source?",
+        question: "Pitipal gratis? Open source juga?",
         answer:
-          "Software-nya open source dengan lisensi AGPL-3.0. Kamu bisa mulai di sini tanpa kartu kredit. Soal hosting, dukungan, dan pengelolaan data tergantung tempat Pitipal dijalankan, jadi baca dulu info privasi dan penggunaannya sebelum masukin data sensitif.",
+          "Kode Pitipal open source dengan lisensi AGPL-3.0, dan kamu bisa mulai di sini tanpa kartu kredit. Soal hosting, bantuan, dan pengelolaan data, tergantung siapa yang ngejalanin Pitipal-nya. Jadi, baca dulu info privasi dan penggunaannya sebelum masukin data sensitif.",
       },
       {
-        question: "Aplikasinya udah bahasa Indonesia?",
+        question: "Aplikasinya udah pakai bahasa Indonesia?",
         answer:
-          "Belum. Buat sekarang tampilan di dalam aplikasinya masih bahasa Inggris. Kamu tetap bisa pakai Rupiah sebagai mata uang.",
+          "Belum, tampilan aplikasinya masih bahasa Inggris. Tapi mata uangnya udah bisa pakai Rupiah.",
       },
     ],
-    privacyBefore: "Datamu penting. Baca dulu ",
-    privacyLink: "info privasi (tab baru, bahasa Inggris)",
-    privacyAfter: " sebelum mulai.",
+    privacyBefore: "Sebelum mulai, baca dulu ",
+    privacyLink: "info privasinya (tab baru, bahasa Inggris)",
+    privacyAfter: ", ya.",
   },
   closing: {
-    title: ["Sisain ruang", "buat hati tenang."],
+    title: ["Yuk, mulai catat", "dari hari ini."],
     description:
-      "Mulai dari mata uangmu, satu kantong, dan transaksi pertamamu. Susun rencana yang kamu banget.",
+      "Pilih mata uang, bikin satu kantong, catat satu transaksi. Segitu dulu juga cukup.",
   },
   footer: {
-    tagline: "Sedikit lebih jelas. Sedikit lebih terkendali.",
+    tagline: "Biar jelas duitnya ke mana.",
     navLabel: "Info data dan penggunaan",
     source: "Kode sumber di GitHub",
     newTab: " (tab baru)",
