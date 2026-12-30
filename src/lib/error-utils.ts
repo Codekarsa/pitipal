@@ -12,6 +12,11 @@ export function parseSupabaseError(error: any): ApiError {
   const message = error?.message || 'An unexpected error occurred';
   const code = error?.code || error?.error_code;
   
+  // Plan limits raised by the database already explain themselves
+  if (code === 'PT402') {
+    return { message, code, isRetryable: false, userMessage: message };
+  }
+
   // Common Supabase error patterns
   if (message.includes('JWT') || message.includes('token')) {
     return {
@@ -100,7 +105,7 @@ export function handleError(error: any, customMessage?: string) {
   
   toast({
     title: "Error",
-    description: customMessage || parsedError.userMessage,
+    description: parsedError.code === 'PT402' ? parsedError.userMessage : customMessage || parsedError.userMessage,
     variant: "destructive",
   });
   

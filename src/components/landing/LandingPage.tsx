@@ -140,7 +140,12 @@ const questions = [
   {
     question: "Is Pitipal free and open source?",
     answer:
-      "The software is open source under the AGPL-3.0 license. You can get started here without a credit card. Hosting, support, and data practices depend on the deployment; read the privacy and usage information before entering sensitive data.",
+      "The software is open source under the AGPL-3.0 license, so you can host it yourself for free. Hosting, support, and data practices depend on the deployment; read the privacy and usage information before entering sensitive data.",
+  },
+  {
+    question: "What does it cost to use Pitipal here?",
+    answer:
+      "Every account starts with 30 days of everything, without a credit card. After that you can stay on the free plan: 3 spending pockets a month, 3 months of history, and unlimited transactions added one at a time. The paid plan brings back unlimited pockets, all your history, CSV import, future months, and credit card and investment tracking. Your records are always kept, and you can export all of them on any plan.",
   },
 ];
 

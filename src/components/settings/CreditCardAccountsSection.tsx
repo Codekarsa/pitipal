@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, CreditCard, Edit, Trash2, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { usePlan } from "@/hooks/usePlan";
 import { AddCreditCardAccountDialog } from "./AddCreditCardAccountDialog";
 import {
   AlertDialog,
@@ -35,6 +36,7 @@ interface CreditCardAccount {
 
 export function CreditCardAccountsSection() {
   const { toast } = useToast();
+  const { requireFullAccess } = usePlan();
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<CreditCardAccount | undefined>();
@@ -103,6 +105,7 @@ export function CreditCardAccountsSection() {
   });
 
   const handleEdit = (account: CreditCardAccount) => {
+    if (!requireFullAccess("You can still view and delete the cards you added.")) return;
     setEditingAccount(account);
     setDialogOpen(true);
   };
@@ -113,6 +116,7 @@ export function CreditCardAccountsSection() {
   };
 
   const handleAddNew = () => {
+    if (!requireFullAccess("You can still view and delete the cards you added.")) return;
     setEditingAccount(undefined);
     setDialogOpen(true);
   };

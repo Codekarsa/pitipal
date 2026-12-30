@@ -12,6 +12,7 @@ import { Search, TrendingUp, TrendingDown, Edit, Trash2, ArrowDownLeft, ArrowUpR
 import { formatCurrency } from "@/lib/utils";
 import { CompactAmount } from "@/components/ui/compact-amount";
 import { useToast } from "@/hooks/use-toast";
+import { oldestFreeMonth, usePlan } from "@/hooks/usePlan";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { TransactionDialog } from "@/components/dashboard/TransactionDialog";
 import { BulkTransactionDialog } from "./BulkTransactionDialog";
@@ -100,11 +101,13 @@ interface TransactionsPageProps {
 export function TransactionsPage({ refreshKey }: TransactionsPageProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { fullAccess, requireFullAccess } = usePlan();
   const { pocketId } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const monthParam = searchParams.get('month') || '';
   const selectedMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) && !monthParam.startsWith('0000')
+    && (fullAccess || monthParam >= oldestFreeMonth())
     ? monthParam : format(new Date(), 'yyyy-MM');
   // The existing pocket route takes precedence over query-string filters.
   const pocketFilter = pocketId || searchParams.get('pocket') || 'all';
@@ -498,8 +501,8 @@ export function TransactionsPage({ refreshKey }: TransactionsPageProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MonthNavigator selectedMonth={selectedMonth} onMonthChange={month => updateQuery('month', month)} className="rounded-full border-0 px-2" />
-          <Button variant="outline" className="rounded-full bg-card px-4" onClick={() => setImportOpen(true)}><Upload className="h-4 w-4" />Import CSV</Button>
-          <Button className="rounded-full px-4" onClick={() => setBulkOpen(true)}><ListPlus className="h-4 w-4" />Add multiple</Button>
+          <Button variant="outline" className="rounded-full bg-card px-4" onClick={() => requireFullAccess("Import transactions from a CSV file.") && setImportOpen(true)}><Upload className="h-4 w-4" />Import CSV</Button>
+          <Button className="rounded-full px-4" onClick={() => requireFullAccess("Add many transactions at once.") && setBulkOpen(true)}><ListPlus className="h-4 w-4" />Add multiple</Button>
         </div>
       </div>
 

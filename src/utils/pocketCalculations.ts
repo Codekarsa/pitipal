@@ -18,6 +18,7 @@ export interface PocketSpending {
   // Pocket metadata
   color: string;
   is_featured: boolean;
+  is_locked: boolean;
   pocket_type: string;
   budget_type: string;
   cycle_type: string;
@@ -52,6 +53,10 @@ export interface SpendingCalculationResult {
   unassignedCount: number;
 }
 
+/** A spending pocket that counts toward the month's budget. A locked one counts only if it was used. */
+export const isBudgeted = (pocket: PocketSpending) =>
+  pocket.pocket_type === 'expense' && (!pocket.is_locked || pocket.transactions.length > 0);
+
 /**
  * Fast batch calculation of pocket spending
  * - Single query for all transactions
@@ -64,7 +69,7 @@ export async function calculatePocketSpending(
 ): Promise<SpendingCalculationResult> {
 
   // Parallel queries for maximum speed
-  const [pocketsResult, templatesResult, transactionsResult] = await Promise.all([
+  const [pocketsResult, templatesResult, transactionsResult, lockedResult] = await Promise.all([
     // Query 1: Get all active pockets for the selected month
     supabase
       .from('budget_pockets')
@@ -90,16 +95,21 @@ export async function calculatePocketSpending(
       .eq('user_id', userId)
       .gte('transaction_date', `${monthYear}-01`)
       .lt('transaction_date', getNextMonth(monthYear))
-      .order('transaction_date', { ascending: false })
+      .order('transaction_date', { ascending: false }),
+
+    // Query 4: Pockets the free plan locks this month
+    supabase.rpc('get_my_locked_pockets', { target_month: monthYear })
   ]);
 
   if (pocketsResult.error) throw pocketsResult.error;
   if (templatesResult.error) throw templatesResult.error;
   if (transactionsResult.error) throw transactionsResult.error;
+  if (lockedResult.error) throw lockedResult.error;
 
   const pockets = pocketsResult.data || [];
   const templates = templatesResult.data || [];
   const allTransactions = transactionsResult.data || [];
+  const lockedIds = new Set(lockedResult.data);
 
   // Create a map of template featured status
   const templateFeaturedMap = new Map<string, boolean>();
@@ -149,6 +159,7 @@ export async function calculatePocketSpending(
       currentAmount,
       color: pocket.color,
       is_featured: isFeatured, // Use template's featured status if linked
+      is_locked: lockedIds.has(pocket.id),
       pocket_type: pocket.pocket_type,
       budget_type: pocket.budget_type,
       cycle_type: pocket.cycle_type,
@@ -159,7 +170,7 @@ export async function calculatePocketSpending(
 
   // Budget totals cover spending only, so income and investment pockets are left out
   const expensePockets = pocketSpending.filter(p => p.pocket_type === 'expense');
-  const totalBudget = expensePockets.reduce((sum, p) => sum + p.budgetAmount, 0);
+  const totalBudget = expensePockets.filter(isBudgeted).reduce((sum, p) => sum + p.budgetAmount, 0);
   const expenses = allTransactions.filter(tx => tx.type === 'expense');
   const totalSpent = expenses.reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
   const expensePocketIds = new Set(expensePockets.map(p => p.id));

@@ -6,6 +6,8 @@ import { useAuth } from "@/components/auth/useAuth";
 import { LogOut, Plus, Settings, PieChart, Wallet, Receipt } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { analytics } from "@/lib/analytics";
+import { PLAN_PATH, usePlan } from "@/hooks/usePlan";
+import { differenceInCalendarDays, parseISO } from "date-fns";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -18,6 +20,11 @@ export function DashboardLayout({ children, onAddTransaction }: DashboardLayoutP
   const { toast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const { plan } = usePlan();
+  // QRIS time does not renew by itself, so say so in the app before it runs out.
+  const endsAt = plan?.full_access && !plan.subscription
+    ? [plan.trial_ends_at, plan.paid_until].filter(Boolean).sort().pop() : undefined;
+  const daysLeft = endsAt ? differenceInCalendarDays(parseISO(endsAt), new Date()) : undefined;
   const fullName = user?.user_metadata?.full_name;
   const firstName = typeof fullName === 'string' ? fullName.trim().split(/\s+/)[0] : '';
   const navigation = [
@@ -83,7 +90,15 @@ export function DashboardLayout({ children, onAddTransaction }: DashboardLayoutP
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-[1600px] px-4 pt-4 pb-28 sm:px-8 sm:pt-6 lg:pb-12">{children}</main>
+      <main className="mx-auto max-w-[1600px] px-4 pt-4 pb-28 sm:px-8 sm:pt-6 lg:pb-12">
+        {daysLeft !== undefined && daysLeft <= 7 && location.pathname !== "/settings" && (
+          <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] bg-accent/50 px-5 py-4 text-sm">
+            <p>Your {endsAt === plan?.paid_until ? "paid plan" : "free trial"} ends {daysLeft <= 0 ? "today" : daysLeft === 1 ? "tomorrow" : `in ${daysLeft} days`}. Your records are always kept.</p>
+            <Button size="sm" className="rounded-full" onClick={() => navigate(PLAN_PATH)}>See plans</Button>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { format, addMonths, subMonths, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
+import { oldestFreeMonth, usePlan } from "@/hooks/usePlan";
 
 interface MonthNavigatorProps {
   selectedMonth: string; // Format: "YYYY-MM"
@@ -10,10 +11,12 @@ interface MonthNavigatorProps {
 }
 
 export function MonthNavigator({ selectedMonth, onMonthChange, className }: MonthNavigatorProps) {
+  const { requireFullAccess } = usePlan();
   const currentMonth = new Date();
   const selectedDate = parseISO(`${selectedMonth}-01`);
   
   const goToPreviousMonth = () => {
+    if (selectedMonth <= oldestFreeMonth() && !requireFullAccess("The free plan shows this month and the 2 before it. Older records are kept.")) return;
     const previousMonth = subMonths(selectedDate, 1);
     onMonthChange(format(previousMonth, "yyyy-MM"));
   };

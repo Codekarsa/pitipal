@@ -10,8 +10,10 @@ import { PocketCard } from "@/components/dashboard/PocketCard";
 import { CreatePocketDialog } from "@/components/dashboard/CreatePocketDialog";
 import { BudgetPlanningDialog } from "@/components/dashboard/BudgetPlanningDialog";
 import { EditPocketDialog } from "@/components/dashboard/EditPocketDialog";
+import { LockedPocketsNotice } from "./LockedPocketsNotice";
 import { MonthNavigator } from "@/components/dashboard/MonthNavigator";
 import { useToast } from "@/hooks/use-toast";
+import { usePlan } from "@/hooks/usePlan";
 import { format } from "date-fns";
 import { calculatePocketSpending, PocketSpending } from "@/utils/pocketCalculations";
 import { analytics } from "@/lib/analytics";
@@ -38,6 +40,7 @@ interface BudgetPocket {
 export function PocketsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { requireFullAccess } = usePlan();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -260,7 +263,7 @@ export function PocketsPage() {
             <p className="mt-1 text-xs text-muted-foreground">Set a limit. See what’s left. Adjust as you go.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" className="rounded-full bg-card px-4" onClick={() => setShowPlanning(true)}>Plan months</Button>
+          <Button variant="outline" className="rounded-full bg-card px-4" onClick={() => requireFullAccess("Plan and copy budgets for future months.") && setShowPlanning(true)}>Plan months</Button>
           <Button className="rounded-full px-4" onClick={() => setShowCreateDialog(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Create Pocket
@@ -269,6 +272,8 @@ export function PocketsPage() {
         </div>
 
       {selectedMonth > format(new Date(), 'yyyy-MM') && <p className="rounded-2xl bg-accent/50 px-5 py-4 text-sm text-muted-foreground">Future plan: base allowances only. Carryover is confirmed when the month begins.</p>}
+
+      <LockedPocketsNotice pockets={pockets} />
 
       {pockets && pockets.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

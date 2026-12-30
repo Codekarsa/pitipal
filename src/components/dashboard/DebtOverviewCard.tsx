@@ -6,6 +6,7 @@ import { CreditCard, TrendingDown, AlertTriangle, DollarSign } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { CreditCardPaymentDialog } from "./CreditCardPaymentDialog";
+import { usePlan } from "@/hooks/usePlan";
 import { calculateCreditCardBalances } from "@/utils/creditCardCalculations";
 
 
@@ -44,6 +45,7 @@ export function DebtOverviewCard() {
   });
 
   const creditCardAccounts = creditCardData?.accounts || [];
+  const { requireFullAccess } = usePlan();
 
   const formatCurrency = (amount: number) => {
     const currency = profile?.currency || 'USD';
@@ -108,7 +110,7 @@ export function DebtOverviewCard() {
               <Button 
                 size="sm" 
                 variant="outline"
-                onClick={() => setShowPaymentDialog(true)}
+                onClick={() => requireFullAccess("You can still view and delete the cards you added.") && setShowPaymentDialog(true)}
               >
                 <DollarSign className="h-4 w-4 mr-1" />
                 Pay

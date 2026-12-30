@@ -13,7 +13,10 @@ import { useToast } from "@/hooks/use-toast";
 import { withRetry, handleError } from "@/lib/error-utils";
 import { endOfMonth, format, parseISO, startOfMonth } from "date-fns";
 import { analytics } from "@/lib/analytics";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { FREE_POCKETS, PLAN_PATH, usePlan } from "@/hooks/usePlan";
+import { calculatePocketSpending } from "@/utils/pocketCalculations";
 
 interface CreatePocketDialogProps {
   open: boolean;
@@ -71,6 +74,18 @@ export function CreatePocketDialog({ open, onOpenChange, onSuccess, targetMonth 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const currency = queryClient.getQueryData<{ currency?: string }>(["profile", user?.id])?.currency ?? 'USD';
+
+  const { fullAccess } = usePlan();
+  const { data: month } = useQuery({
+    queryKey: ["pocketSpending", user?.id, budgetMonth],
+    queryFn: () => calculatePocketSpending(user!.id, budgetMonth),
+    enabled: open && !fullAccess && !!user && !!budgetMonth,
+  });
+  const planLimit = fullAccess ? null
+    : budgetMonth > format(new Date(), 'yyyy-MM') ? 'Planning future months is part of the paid plan.'
+    : pocketType === 'investment' ? 'Investment pockets are part of the paid plan.'
+    : pocketType === 'expense' && (month?.pockets.filter(p => p.pocket_type === 'expense').length ?? 0) >= FREE_POCKETS
+      ? `The free plan includes ${FREE_POCKETS} spending pockets a month. Delete one, or upgrade to add more.` : null;
 
   const isFormValid = (): boolean => {
     switch (budgetType) {
@@ -220,6 +235,7 @@ export function CreatePocketDialog({ open, onOpenChange, onSuccess, targetMonth 
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          {planLimit && <p role="status" className="rounded-2xl bg-accent/50 px-4 py-3 text-sm">{planLimit} <Link to={PLAN_PATH} className="font-medium underline">See plans</Link></p>}
           <div className="space-y-2">
             <Label htmlFor="name">Pocket Name *</Label>
             <Input
@@ -508,7 +524,7 @@ export function CreatePocketDialog({ open, onOpenChange, onSuccess, targetMonth 
             >
               Cancel
             </Button>
-            <Button type="submit" variant="hero" disabled={loading || !name.trim() || !isFormValid()}>
+            <Button type="submit" variant="hero" disabled={loading || !!planLimit || !name.trim() || !isFormValid()}>
               {loading ? "Creating..." : "Create Pocket"}
             </Button>
           </DialogFooter>
