@@ -29,7 +29,7 @@ process environment when Vite starts or builds (see `vite.config.ts`). See
 | `npm run dev` | Start the dev server on port 8080 |
 | `npm run lint` | Run ESLint |
 | `npx vite build` | Frontend-only production build |
-| `npm run build` | Runs `db:sync` first, then builds. `db:sync` applies pending migrations and the seed when `SUPABASE_DB_URL` is set |
+| `npm run build` | Runs `db:sync` first, then builds. `db:sync` applies pending migrations and the seed when `SUPABASE_DB_URL` is set, except in Cloudflare Pages builds of branches other than `main` |
 | `npm run db:sync` | Check and apply Supabase migrations and seed |
 | `npm run test:e2e` | Playwright browser tests, local Supabase only |
 

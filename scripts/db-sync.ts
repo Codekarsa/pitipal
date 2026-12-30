@@ -38,6 +38,13 @@ if (existsSync(envFile)) {
   }
 }
 
+// Cloudflare Pages also builds unmerged branches. Their migrations are not approved yet.
+const pagesBranch = process.env.CF_PAGES_BRANCH;
+if (pagesBranch && pagesBranch !== 'main') {
+  console.log(`Preview build of ${pagesBranch}: skipping migrations and seed.`);
+  process.exit(0);
+}
+
 const dbUrl = process.env.SUPABASE_DB_URL;
 if (!dbUrl) {
   console.warn(
