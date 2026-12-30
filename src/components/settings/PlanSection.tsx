@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { Check, CreditCard, Loader2, Minus, QrCode } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/components/auth/useAuth";
 import { Button } from "@/components/ui/button";
 import { usePlan } from "@/hooks/usePlan";
@@ -10,10 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/utils";
 
-const optionDetails: Record<string, { name: string; period: string; note: string; icon: typeof QrCode }> = {
+const optionDetails: Record<string, { name: string; period: string; note: string; icon: typeof QrCode; halfPrice?: boolean }> = {
   qris_30_days: { name: "30 days with QRIS", period: "for 30 days", note: "One payment. It does not renew by itself.", icon: QrCode },
-  qris_1_year: { name: "1 year with QRIS", period: "for 1 year", note: "One payment. It does not renew by itself.", icon: QrCode },
-  card_1_year: { name: "Yearly with a card", period: "per year", note: "Renews every year until you cancel. Outside Indonesia, checkout may show your local currency.", icon: CreditCard },
+  qris_1_year: { name: "1 year with QRIS", period: "for 1 year", note: "One payment. It does not renew by itself.", icon: QrCode, halfPrice: true },
+  card_1_month_usd: { name: "Monthly with a card", period: "per month", note: "Renews every month until you cancel.", icon: CreditCard },
+  card_1_year_idr: { name: "Yearly with a card", period: "per year", note: "Renews every year until you cancel.", icon: CreditCard, halfPrice: true },
+  card_1_year_usd: { name: "Yearly with a card", period: "per year", note: "Renews every year until you cancel.", icon: CreditCard, halfPrice: true },
 };
 
 const features: [name: string, free: string | boolean, paid: string | boolean][] = [
@@ -52,7 +54,7 @@ export function PlanSection() {
 
   const options = useQuery({
     queryKey: ["billing-options"],
-    queryFn: () => callBilling<{ options: { id: string; amount: number }[] }>({ action: "options" }),
+    queryFn: () => callBilling<{ options: { id: string; currency: string; amount: number }[] }>({ action: "options" }),
     enabled: !!user,
   });
 
@@ -139,14 +141,16 @@ export function PlanSection() {
               </div>
             ) : options.data.options.length === 0 ? <p className="mt-5 text-sm">Payments are not open yet. Please check back soon.</p>
             : (
-              <ul className="mt-5 grid gap-4 md:grid-cols-3">
+              <>
+              <ul className={`mt-5 grid gap-4 ${options.data.options.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
                 {options.data.options.filter(option => optionDetails[option.id]).map(option => {
-                  const { name, period, note, icon: Icon } = optionDetails[option.id];
+                  const { name, period, note, icon: Icon, halfPrice } = optionDetails[option.id];
                   return (
                     <li key={option.id} className="flex flex-col rounded-2xl border border-border/60 p-5">
                       <h3 className="flex items-center gap-2 text-sm font-medium"><Icon aria-hidden="true" className="h-4 w-4 text-muted-foreground" />{name}</h3>
-                      <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{formatCurrency(option.amount, "IDR")}</p>
+                      <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{formatCurrency(option.amount, option.currency)}</p>
                       <p className="text-sm text-muted-foreground">{period}</p>
+                      {halfPrice && <p className="mt-2 text-xs font-medium text-success">50% off 12 monthly payments</p>}
                       <p className="mb-5 mt-3 text-xs leading-relaxed text-muted-foreground">{note}</p>
                       <Button className="mt-auto rounded-full" disabled={opening} aria-label={`Pay for ${name}`} onClick={() => open.mutate({ action: "checkout", option: option.id })}>
                         {opening && open.variables?.option === option.id ? "Opening…" : "Pay"}
@@ -155,6 +159,8 @@ export function PlanSection() {
                   );
                 })}
               </ul>
+              <p className="mt-4 text-xs text-muted-foreground">Prices follow the <Link to="/settings?tab=general" className="underline">currency in your settings</Link>: rupiah, or US dollars for every other currency.</p>
+              </>
             )}
         </section>
       )}

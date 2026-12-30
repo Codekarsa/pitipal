@@ -119,7 +119,8 @@ separately. Set these as Supabase edge function secrets, never as frontend varia
 | --- | --- |
 | `APP_URL` | The app's address, without a trailing slash |
 | `SUMOPOD_API_KEY`, `SUMOPOD_WEBHOOK_SECRET` | From the Sumopod project; the webhook secret is the Signing Secret (`whsec_...`) |
-| `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET` | From the Polar organization; the product is the yearly plan |
+| `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET` | From the Polar organization |
+| `POLAR_MONTHLY_PRODUCT_ID`, `POLAR_YEARLY_PRODUCT_ID` | The two Polar products described below |
 | `SUMOPOD_API_URL` | Sandbox only: `https://api-pay-sandbox.sumopod.com` |
 | `POLAR_API_URL` | Sandbox only: `https://sandbox-api.polar.sh` |
 
@@ -127,8 +128,15 @@ Point the Sumopod webhook at `<SUPABASE_URL>/functions/v1/billing-webhook/sumopo
 Polar, add a webhook with API version `2026-10` and all `subscription.*` events at
 `<SUPABASE_URL>/functions/v1/billing-webhook/polar`.
 
-Prices live in `supabase/functions/billing/index.ts`. The app reads them from there,
-and the Polar product must charge the same amount as `cardAmount`.
+Prices live in `supabase/functions/billing/index.ts`, and the app reads them from there.
+People whose currency setting is rupiah pay in rupiah; everyone else pays in US dollars.
+Create two Polar products with matching prices, and include tax in them so checkout
+charges what the app shows:
+
+| Polar product | USD | IDR |
+| --- | --- | --- |
+| Monthly | $5 | Not offered |
+| Yearly | $30 | Rp 174,000 |
 
 `npx tsx --test tests/plans-billing.test.ts` checks the limits, payments and
 subscription events against local Supabase, with the same variables as the monthly
