@@ -135,7 +135,7 @@ charges what the app shows:
 
 | Polar product | USD | IDR |
 | --- | --- | --- |
-| Monthly | $5 | Not offered |
+| Monthly | $5 | Rp 29,000 |
 | Yearly | $30 | Rp 174,000 |
 
 `npx tsx --test tests/plans-billing.test.ts` checks the limits, payments and

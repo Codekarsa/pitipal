@@ -6,6 +6,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4'
 const offers: { id: string; currency: 'IDR' | 'USD'; amount: number; days?: number; product?: string }[] = [
   { id: 'qris_30_days', currency: 'IDR', amount: 29000, days: 30 },
   { id: 'qris_1_year', currency: 'IDR', amount: 174000, days: 365 },
+  { id: 'card_1_month_idr', currency: 'IDR', amount: 29000, product: 'POLAR_MONTHLY_PRODUCT_ID' },
   { id: 'card_1_year_idr', currency: 'IDR', amount: 174000, product: 'POLAR_YEARLY_PRODUCT_ID' },
   { id: 'card_1_month_usd', currency: 'USD', amount: 5, product: 'POLAR_MONTHLY_PRODUCT_ID' },
   { id: 'card_1_year_usd', currency: 'USD', amount: 30, product: 'POLAR_YEARLY_PRODUCT_ID' },

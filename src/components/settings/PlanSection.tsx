@@ -21,6 +21,7 @@ type Period = keyof typeof periods;
 const optionDetails: Record<string, { period: Period; method: string; note: string; icon: typeof QrCode }> = {
   qris_30_days: { period: "month", method: "QRIS", note: "One payment for 30 days. It does not renew.", icon: QrCode },
   qris_1_year: { period: "year", method: "QRIS", note: "One payment for 1 year. It does not renew.", icon: QrCode },
+  card_1_month_idr: { period: "month", method: "Card", note: "Renews every month until you cancel.", icon: CreditCard },
   card_1_month_usd: { period: "month", method: "Card", note: "Renews every month until you cancel.", icon: CreditCard },
   card_1_year_idr: { period: "year", method: "Card", note: "Renews every year until you cancel.", icon: CreditCard },
   card_1_year_usd: { period: "year", method: "Card", note: "Renews every year until you cancel.", icon: CreditCard },
