@@ -1,21 +1,29 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { Check, CreditCard, Loader2, Minus, QrCode } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/components/auth/useAuth";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePlan } from "@/hooks/usePlan";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/utils";
 
-const optionDetails: Record<string, { name: string; period: string; note: string; icon: typeof QrCode; halfPrice?: boolean }> = {
-  qris_30_days: { name: "30 days with QRIS", period: "for 30 days", note: "One payment. It does not renew by itself.", icon: QrCode },
-  qris_1_year: { name: "1 year with QRIS", period: "for 1 year", note: "One payment. It does not renew by itself.", icon: QrCode, halfPrice: true },
-  card_1_month_usd: { name: "Monthly with a card", period: "per month", note: "Renews every month until you cancel.", icon: CreditCard },
-  card_1_year_idr: { name: "Yearly with a card", period: "per year", note: "Renews every year until you cancel.", icon: CreditCard, halfPrice: true },
-  card_1_year_usd: { name: "Yearly with a card", period: "per year", note: "Renews every year until you cancel.", icon: CreditCard, halfPrice: true },
+const periods = {
+  month: { name: "Monthly", per: "per month" },
+  year: { name: "Yearly", per: "per year" },
+};
+type Period = keyof typeof periods;
+
+// Every option for the same period costs the same; only the way to pay differs.
+const optionDetails: Record<string, { period: Period; method: string; note: string; icon: typeof QrCode }> = {
+  qris_30_days: { period: "month", method: "QRIS", note: "One payment for 30 days. It does not renew.", icon: QrCode },
+  qris_1_year: { period: "year", method: "QRIS", note: "One payment for 1 year. It does not renew.", icon: QrCode },
+  card_1_month_usd: { period: "month", method: "Card", note: "Renews every month until you cancel.", icon: CreditCard },
+  card_1_year_idr: { period: "year", method: "Card", note: "Renews every year until you cancel.", icon: CreditCard },
+  card_1_year_usd: { period: "year", method: "Card", note: "Renews every year until you cancel.", icon: CreditCard },
 };
 
 const features: [name: string, free: string | boolean, paid: string | boolean][] = [
@@ -88,6 +96,11 @@ export function PlanSection() {
   });
   const opening = open.isPending || open.isSuccess;
 
+  const [period, setPeriod] = useState<Period>("month");
+  const [choosingMethod, setChoosingMethod] = useState(false);
+  const optionsFor = (wanted: Period) => options.data?.options.filter(option => optionDetails[option.id]?.period === wanted) ?? [];
+  const price = (option?: { currency: string; amount: number }) => option && formatCurrency(option.amount, option.currency);
+
   if (isError) {
     return (
       <section className="rounded-[1.75rem] bg-card p-5 sm:p-6">
@@ -142,26 +155,51 @@ export function PlanSection() {
             ) : options.data.options.length === 0 ? <p className="mt-5 text-sm">Payments are not open yet. Please check back soon.</p>
             : (
               <>
-              <ul className={`mt-5 grid gap-4 ${options.data.options.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
-                {options.data.options.filter(option => optionDetails[option.id]).map(option => {
-                  const { name, period, note, icon: Icon, halfPrice } = optionDetails[option.id];
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                {(["month", "year"] as const).filter(key => optionsFor(key).length > 0).map(key => (
+                  <li key={key} className="flex flex-col rounded-2xl border border-border/60 p-5">
+                    <h3 className="text-sm font-medium">{periods[key].name}</h3>
+                    <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{price(optionsFor(key)[0])}</p>
+                    <p className="text-sm text-muted-foreground">{periods[key].per}</p>
+                    {key === "year" && <p className="mt-2 text-xs font-medium text-success">50% off 12 monthly payments</p>}
+                    <div className="mt-auto pt-5">
+                      <Button className="w-full rounded-full" onClick={() => { setPeriod(key); setChoosingMethod(true); }}>Choose {periods[key].name.toLowerCase()}</Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">Prices follow the <Link to="/settings?tab=general" className="underline">currency in your settings</Link>: rupiah, or US dollars for every other currency.</p>
+              </>
+            )}
+
+          <Dialog open={choosingMethod} onOpenChange={next => {
+            if (open.isPending) return;
+            open.reset(); // Lets someone who came back from the payment page choose again.
+            setChoosingMethod(next);
+          }}>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>How do you want to pay?</DialogTitle>
+                <DialogDescription>{periods[period].name} plan, {price(optionsFor(period)[0])} {periods[period].per}</DialogDescription>
+              </DialogHeader>
+              <ul className="space-y-3">
+                {optionsFor(period).map(option => {
+                  const { method, note, icon: Icon } = optionDetails[option.id];
                   return (
-                    <li key={option.id} className="flex flex-col rounded-2xl border border-border/60 p-5">
-                      <h3 className="flex items-center gap-2 text-sm font-medium"><Icon aria-hidden="true" className="h-4 w-4 text-muted-foreground" />{name}</h3>
-                      <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums">{formatCurrency(option.amount, option.currency)}</p>
-                      <p className="text-sm text-muted-foreground">{period}</p>
-                      {halfPrice && <p className="mt-2 text-xs font-medium text-success">50% off 12 monthly payments</p>}
-                      <p className="mb-5 mt-3 text-xs leading-relaxed text-muted-foreground">{note}</p>
-                      <Button className="mt-auto rounded-full" disabled={opening} aria-label={`Pay for ${name}`} onClick={() => open.mutate({ action: "checkout", option: option.id })}>
-                        {opening && open.variables?.option === option.id ? "Opening…" : "Pay"}
+                    <li key={option.id}>
+                      <Button variant="outline" disabled={opening} className="h-auto w-full justify-start gap-4 whitespace-normal rounded-2xl p-4 text-left" onClick={() => open.mutate({ action: "checkout", option: option.id })}>
+                        <Icon aria-hidden="true" />
+                        <span>
+                          <span className="block font-medium">{opening && open.variables?.option === option.id ? "Opening…" : method}</span>
+                          <span className="mt-1 block text-xs font-normal opacity-80">{note}</span>
+                        </span>
                       </Button>
                     </li>
                   );
                 })}
               </ul>
-              <p className="mt-4 text-xs text-muted-foreground">Prices follow the <Link to="/settings?tab=general" className="underline">currency in your settings</Link>: rupiah, or US dollars for every other currency.</p>
-              </>
-            )}
+            </DialogContent>
+          </Dialog>
         </section>
       )}
 
