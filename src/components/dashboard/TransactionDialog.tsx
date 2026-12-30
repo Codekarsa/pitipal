@@ -11,10 +11,13 @@ import { Combobox } from "@/components/ui/combobox";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
+import { Link } from "react-router-dom";
+import { PLAN_PATH, usePlan } from "@/hooks/usePlan";
 import { useToast } from "@/hooks/use-toast";
 import { withRetry, handleError, showSuccessMessage } from "@/lib/error-utils";
 import { analytics } from "@/lib/analytics";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Lock } from "lucide-react";
 
 interface BudgetPocket {
   id: string;
@@ -117,6 +120,24 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const currency = queryClient.getQueryData<{ currency?: string }>(["profile", user?.id])?.currency ?? 'USD';
+
+  // On the free plan, offer only what can be saved, plus whatever this record already uses.
+  const { fullAccess } = usePlan();
+  const investmentLocked = !fullAccess && type === 'investment';
+  const transactionMonth = date.slice(0, 7);
+  const { data: lockedPockets } = useQuery({
+    queryKey: ["locked-pockets", user?.id, transactionMonth],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_locked_pockets", { target_month: transactionMonth });
+      if (error) throw error;
+      return data;
+    },
+    enabled: open && !fullAccess && !!user && !!transactionMonth,
+  });
+  const usablePockets = allPockets.filter(pocket =>
+    fullAccess || !lockedPockets?.includes(pocket.id) || pocket.id === editingTransaction?.pocket_id);
+  const usableInvestmentAccounts = investmentAccounts.filter(account => fullAccess || account.id === editingTransaction?.investment_account_id);
+  const usableCreditCards = creditCardAccounts.filter(account => fullAccess || account.id === editingTransaction?.credit_card_account_id);
 
   // Helper function to handle credit card balance changes when editing transactions
   const handleCreditCardBalanceForEdit = async (
@@ -270,12 +291,13 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
     }
   }, [open, editingTransaction]);
 
-  // A date/type change must never keep a pocket from the wrong month or type.
+  // Never keep a pocket from the wrong month or type, or one that turns out to be locked.
   useEffect(() => {
     if (!pocketId || !allPockets.length) return;
     const pocket = allPockets.find(p => p.id === pocketId);
-    if (!pocket || pocket.month_year !== date.slice(0, 7) || pocket.pocket_type !== type) setPocketId("");
-  }, [date, type, allPockets, pocketId]);
+    if (!pocket || pocket.month_year !== date.slice(0, 7) || pocket.pocket_type !== type
+      || (!fullAccess && lockedPockets?.includes(pocketId) && pocketId !== editingTransaction?.pocket_id)) setPocketId("");
+  }, [date, type, allPockets, pocketId, fullAccess, lockedPockets, editingTransaction]);
 
   const fetchCategories = async () => {
     try {
@@ -656,18 +678,19 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
                   <Label htmlFor="income" className="flex min-h-10 cursor-pointer items-center justify-center rounded-md text-xs text-muted-foreground peer-data-[state=checked]:bg-card peer-data-[state=checked]:text-foreground peer-data-[state=checked]:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring sm:text-sm">Income</Label>
                 </div>
                 <div>
-                  <RadioGroupItem value="investment" id="investment" className="peer sr-only" />
-                  <Label htmlFor="investment" className="flex min-h-10 cursor-pointer items-center justify-center rounded-md text-xs text-muted-foreground peer-data-[state=checked]:bg-card peer-data-[state=checked]:text-foreground peer-data-[state=checked]:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring sm:text-sm">Investment</Label>
+                  <RadioGroupItem value="investment" id="investment" className="peer sr-only" disabled={!fullAccess && type !== 'investment'} />
+                  <Label htmlFor="investment" className="flex min-h-10 cursor-pointer items-center justify-center rounded-md text-xs text-muted-foreground peer-data-[state=checked]:bg-card peer-data-[state=checked]:text-foreground peer-data-[state=checked]:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-60 sm:text-sm">Investment{!fullAccess && type !== 'investment' && <><Lock aria-hidden="true" className="ml-1.5 h-3 w-3" /><span className="sr-only">, part of the paid plan</span></>}</Label>
                 </div>
               </RadioGroup>
           </div>
+
+          {investmentLocked && <p role="status" className="rounded-2xl bg-accent/50 px-4 py-3 text-sm">Investment tracking is part of the paid plan. You can still view and delete this record. <Link to={PLAN_PATH} className="font-medium underline">See plans</Link></p>}
 
           <div className="space-y-2">
             <Label htmlFor="pocket">Budget Pocket</Label>
             <p className="text-xs text-muted-foreground">Which budget should this count toward? A category describes the purchase; a pocket tracks its budget.</p>
             {(() => {
-              const transactionMonth = date ? date.substring(0, 7) : null;
-              const filteredPockets = allPockets.filter(pocket =>
+              const filteredPockets = usablePockets.filter(pocket =>
                 pocket.pocket_type === type && (!transactionMonth || pocket.month_year === transactionMonth)
               );
               if (filteredPockets.length === 0) return <p className="rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground">
@@ -926,7 +949,7 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
                     💰 {account.account_name} ({account.institution_name})
                   </SelectItem>
                 ))}
-                {investmentAccounts.map((account) => (
+                {usableInvestmentAccounts.map((account) => (
                   <SelectItem 
                     key={account.id} 
                     value={`investment:${account.id}`}
@@ -935,7 +958,7 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
                     📈 {account.account_name} ({account.institution_name})
                   </SelectItem>
                 ))}
-                {creditCardAccounts.map((account) => (
+                {usableCreditCards.map((account) => (
                   <SelectItem 
                     key={account.id} 
                     value={`credit:${account.id}`}
@@ -996,6 +1019,7 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
             </Button>
             <Button type="submit" variant="hero" disabled={
               loading || 
+              investmentLocked ||
               !category || 
               (type === 'investment' ? (!selectedAssetId || !quantity || !pricePerUnit) : !amount)
             }>

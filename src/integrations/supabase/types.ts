@@ -59,6 +59,66 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_orders: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          created_at: string
+          days: number
+          id: string
+          payment_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          completed_at?: string | null
+          created_at?: string
+          days: number
+          id?: string
+          payment_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          created_at?: string
+          days?: number
+          id?: string
+          payment_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          current_period_end: string | null
+          event_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          current_period_end?: string | null
+          event_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          current_period_end?: string | null
+          event_at?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       budget_pockets: {
         Row: {
           auto_renew: boolean | null
@@ -636,6 +696,27 @@ export type Database = {
           },
         ]
       }
+      user_plans: {
+        Row: {
+          free_pocket_ids: string[]
+          paid_until: string | null
+          trial_ends_at: string
+          user_id: string
+        }
+        Insert: {
+          free_pocket_ids?: string[]
+          paid_until?: string | null
+          trial_ends_at?: string
+          user_id: string
+        }
+        Update: {
+          free_pocket_ids?: string[]
+          paid_until?: string | null
+          trial_ends_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -645,12 +726,24 @@ export type Database = {
         Args: { target_month: string; template_pocket_id: string }
         Returns: string
       }
+      get_my_locked_pockets: {
+        Args: { target_month: string }
+        Returns: string[]
+      }
+      get_my_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       plan_budget_months: {
         Args: { source_month: string; target_months: string[] }
         Returns: number
       }
       set_monthly_pocket_budget: {
         Args: { pocket_id: string; base_amount: number; apply_to_future?: boolean }
+        Returns: undefined
+      }
+      set_my_free_pockets: {
+        Args: { pocket_ids: string[] }
         Returns: undefined
       }
       update_pocket_amount: {

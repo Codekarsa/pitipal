@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowUpRight, Building2, CreditCard, Database, PiggyBank, Settings, Tag, TrendingUp, User } from "lucide-react";
+import { ArrowUpRight, Building2, CreditCard, Database, PiggyBank, Settings, Sparkles, Tag, TrendingUp, User } from "lucide-react";
+import { PlanSection } from "./PlanSection";
 import { GeneralSettings } from "./GeneralSettings";
 import { CategoriesSection } from "./CategoriesSection";
 import { AccountsSection } from "./AccountsSection";
@@ -12,6 +13,7 @@ import { currencies } from "@/lib/currencies";
 
 const sections = [
   { value: "overview", label: "Overview", icon: Settings },
+  { value: "plan", label: "Plan", icon: Sparkles },
   { value: "general", label: "General", icon: User },
   { value: "categories", label: "Categories", icon: Tag },
   { value: "accounts", label: "Accounts", icon: Building2 },
@@ -21,7 +23,10 @@ const sections = [
 export function SettingsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [selectedTab, setSelectedTab] = useState("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const selectedTab = sections.some(section => section.value === tabParam) ? tabParam! : "overview";
+  const setSelectedTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -119,6 +124,9 @@ export function SettingsPage() {
           </section>
         </TabsContent>
 
+        <TabsContent value="plan">
+          <PlanSection />
+        </TabsContent>
         <TabsContent value="general">
           <GeneralSettings profile={profile} user={user} currencies={currencies} queryClient={queryClient} />
         </TabsContent>

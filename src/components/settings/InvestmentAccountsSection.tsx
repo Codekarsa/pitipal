@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
+import { usePlan } from "@/hooks/usePlan";
 import { AddInvestmentAccountDialog } from "./AddInvestmentAccountDialog";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
@@ -23,6 +24,7 @@ type InvestmentAccount = {
 export function InvestmentAccountsSection() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { requireFullAccess } = usePlan();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<InvestmentAccount | null>(null);
 
@@ -79,6 +81,7 @@ export function InvestmentAccountsSection() {
   });
 
   const handleEdit = (account: InvestmentAccount) => {
+    if (!requireFullAccess("You can still view and delete the investment accounts you added.")) return;
     setEditingAccount(account);
     setDialogOpen(true);
   };
@@ -173,7 +176,7 @@ export function InvestmentAccountsSection() {
             </div>
           )}
 
-          <Button onClick={() => setDialogOpen(true)} className="w-full">
+          <Button onClick={() => requireFullAccess("You can still view and delete the investment accounts you added.") && setDialogOpen(true)} className="w-full">
             <Plus className="h-4 w-4 mr-2" />
             Add Investment Account
           </Button>

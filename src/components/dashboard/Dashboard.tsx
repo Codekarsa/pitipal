@@ -13,15 +13,17 @@ import { TemplateManagementDialog } from "./TemplateManagementDialog";
 import { BudgetPlanningDialog } from "./BudgetPlanningDialog";
 import { EditPocketDialog } from "./EditPocketDialog";
 import { SetupChecklist, SetupPocket } from "./SetupChecklist";
+import { LockedPocketsNotice } from "@/components/pockets/LockedPocketsNotice";
 import { CompactAmount } from "@/components/ui/compact-amount";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { usePlan } from "@/hooks/usePlan";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
-import { calculatePocketSpending, PocketSpending } from "@/utils/pocketCalculations";
+import { calculatePocketSpending, isBudgeted, PocketSpending } from "@/utils/pocketCalculations";
 
 // Keep the charting library out of the initial sign-in and setup bundle.
 const SpendingTrend = lazy(() => import("./DashboardActivity").then(module => ({ default: module.SpendingTrend })));
@@ -58,6 +60,7 @@ export function Dashboard() {
   const [selectedMonth, setSelectedMonth] = useState<string>(format(new Date(), "yyyy-MM"));
   const { user } = useAuth();
   const { toast } = useToast();
+  const { requireFullAccess } = usePlan();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -102,7 +105,7 @@ export function Dashboard() {
   const totalSpent = pocketData?.totalSpent ?? 0;
   const totalRemaining = pocketData?.totalRemaining ?? 0;
   const totalIncome = pocketData?.totalIncome ?? 0;
-  const expensePockets = pockets.filter(p => p.pocket_type === 'expense');
+  const expensePockets = pockets.filter(isBudgeted);
   const overBudgetPockets = expensePockets.filter(p => p.currentAmount > p.budgetAmount).length;
   const budgetUsed = totalBudget > 0 ? Math.max(0, Math.min(100, totalSpent / totalBudget * 100)) : 0;
   const monthlyTransactions = pocketData?.monthlyTransactions ?? [];
@@ -347,17 +350,19 @@ export function Dashboard() {
             {overBudgetPockets > 0 && <p role="status" className="mt-2 text-sm font-medium text-destructive">{overBudgetPockets} {overBudgetPockets === 1 ? 'pocket is' : 'pockets are'} over budget. Review the amounts below.</p>}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="outline" size="sm" onClick={() => setShowPlanning(true)}>Plan months</Button>
+            <Button variant="outline" size="sm" onClick={() => requireFullAccess("Plan and copy budgets for future months.") && setShowPlanning(true)}>Plan months</Button>
             <Button onClick={() => setShowCreatePocket(true)} variant="outline" size="sm"><Plus className="h-4 w-4" />Create Pocket</Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="More budget actions"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => setShowTemplateManagement(true)}><Settings className="mr-2 h-4 w-4" />Repeating pockets</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setShowPayment(true)}><CreditCard className="mr-2 h-4 w-4" />Pay Credit Card</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => requireFullAccess("You can still view and delete the cards you added.") && setShowPayment(true)}><CreditCard className="mr-2 h-4 w-4" />Pay Credit Card</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
+
+        <LockedPocketsNotice pockets={pockets} />
 
         {pockets.length === 0 ? (
           <Card className="border-dashed shadow-none">

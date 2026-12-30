@@ -13,6 +13,8 @@
     <p>This page describes how the open-source app handles data. It is not a deployment-specific legal privacy policy. The operator of the instance you use is responsible for explaining its actual data practices.</p>
     <h2>Account and budgeting data</h2>
     <p>The app uses Supabase for authentication and database storage. Email signup sends your email address, password, and full name to the configured Supabase service. Google sign-in is also offered through Supabase. Profiles, currency preferences, budget pockets, accounts, and recorded transactions are stored in that service.</p>
+    <h2>Payments</h2>
+    <p>When payments are enabled, you pay on a page run by Sumopod (QRIS) or Polar (cards). The app never receives your card number. It sends Sumopod an order number and amount, and sends Polar your account ID, email address, and IP address. It stores your order, plan dates, and subscription status. Your budgets and transactions are not sent to either provider.</p>
     <h2>Storage in your browser</h2>
     <p>The Supabase client stores the sign-in session in local storage, keeps it between visits, and refreshes it automatically. Sign out on shared devices. Clearing browser storage removes the local session; it does not delete your server-side account or records.</p>
     <h2>Analytics</h2>

@@ -176,7 +176,12 @@ const en = {
       {
         question: "Is Pitipal free and open source?",
         answer:
-          "The software is open source under the AGPL-3.0 license. You can get started here without a credit card. Hosting, support, and data practices depend on the deployment; read the privacy and usage information before entering sensitive data.",
+          "The software is open source under the AGPL-3.0 license, so you can host it yourself for free. Hosting, support, and data practices depend on the deployment; read the privacy and usage information before entering sensitive data.",
+      },
+      {
+        question: "What does it cost to use Pitipal here?",
+        answer:
+          "Every account starts with 30 days of everything, without a credit card. After that you can stay on the free plan: 3 spending pockets a month, 3 months of history, and unlimited transactions added one at a time. The paid plan brings back unlimited pockets, all your history, CSV import, future months, and credit card and investment tracking. Your records are always kept, and export works on every plan.",
       },
     ],
     privacyBefore: "Your data matters. Read our ",
@@ -383,7 +388,12 @@ const id: typeof en = {
       {
         question: "Pitipal gratis? Open source juga?",
         answer:
-          "Kode Pitipal open source dengan lisensi AGPL-3.0, dan kamu bisa mulai di sini tanpa kartu kredit. Soal hosting, bantuan, dan pengelolaan data, tergantung siapa yang ngejalanin Pitipal-nya. Jadi, baca dulu info privasi dan penggunaannya sebelum masukin data sensitif.",
+          "Kode Pitipal open source dengan lisensi AGPL-3.0, jadi bisa kamu jalanin sendiri gratis. Soal hosting, bantuan, dan pengelolaan data, tergantung siapa yang ngejalanin Pitipal-nya. Jadi, baca dulu info privasi dan penggunaannya sebelum masukin data sensitif.",
+      },
+      {
+        question: "Kalau pakai Pitipal di sini, bayar berapa?",
+        answer:
+          "30 hari pertama semua fiturnya bisa kamu pakai, tanpa kartu kredit. Setelah itu, kamu bisa lanjut pakai paket gratis: 3 kantong pengeluaran per bulan, riwayat 3 bulan, dan catat transaksi satu per satu sepuasnya. Kalau pilih paket berbayar, kantongnya nggak dibatasi, semua riwayat kebuka, dan kamu bisa impor CSV, bikin rencana buat bulan-bulan berikutnya, serta nyatat kartu kredit dan investasi. Catatanmu tetap disimpan dan bisa diekspor di paket mana pun.",
       },
       {
         question: "Aplikasinya udah pakai bahasa Indonesia?",

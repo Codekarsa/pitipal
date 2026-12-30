@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
+import { usePlan } from "@/hooks/usePlan";
 import { useToast } from "@/hooks/use-toast";
 
 interface Asset {
@@ -38,6 +39,7 @@ export function AssetsSection() {
   
   const { user } = useAuth();
   const { toast } = useToast();
+  const { requireFullAccess } = usePlan();
   const queryClient = useQueryClient();
 
   // Fetch assets
@@ -165,7 +167,7 @@ export function AssetsSection() {
               {defaultAssets.length} default assets • {customAssets.length} custom assets
             </p>
           </div>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <Dialog open={dialogOpen} onOpenChange={open => { if (!open || requireFullAccess("Add custom assets to track.")) setDialogOpen(open); }}>
             <DialogTrigger asChild>
               <Button size="sm">
                 <Plus className="h-4 w-4 mr-2" />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
+import { usePlan } from "@/hooks/usePlan";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ import { generateCSVTemplate, exportDataToCSV } from "@/lib/csv-utils";
 export function DataManagementSection() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { requireFullAccess } = usePlan();
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [isGeneratingTemplate, setIsGeneratingTemplate] = useState(false);
@@ -186,7 +188,7 @@ export function DataManagementSection() {
             
             <div className="space-y-2">
               <Button
-                onClick={() => setImportOpen(true)}
+                onClick={() => requireFullAccess("Import your records from CSV files. Export stays free.") && setImportOpen(true)}
                 className="w-full"
                 variant="default"
               >

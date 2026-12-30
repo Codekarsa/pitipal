@@ -2,7 +2,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { MoreHorizontal, TrendingUp, Edit, Trash, Star } from "lucide-react";
+import { Lock, MoreHorizontal, TrendingUp, Edit, Trash, Star } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
 import { formatCurrency, formatNumber } from "@/lib/utils";
@@ -26,6 +26,7 @@ interface PocketCardProps {
     budget_type?: string;
     color?: string;
     is_featured?: boolean;
+    is_locked?: boolean;
   };
   currency?: string;
   onEdit?: () => void;
@@ -86,6 +87,7 @@ export function PocketCard({
               </div>
             </div>
             <div className="relative z-10 flex shrink-0 items-center gap-1">
+              {pocket.is_locked && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground"><Lock aria-hidden="true" className="h-3 w-3" />Locked</span>}
               {is_featured && (
                 <span title="Featured"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" /><span className="sr-only">Featured</span></span>
               )}
@@ -100,10 +102,10 @@ export function PocketCard({
                     <Star className="mr-2 h-4 w-4" />
                     {is_featured ? 'Unfeature' : 'Feature'}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit?.(); }}>
+                  {!pocket.is_locked && <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit?.(); }}>
                     <Edit className="mr-2 h-4 w-4" />
                     Edit
-                  </DropdownMenuItem>
+                  </DropdownMenuItem>}
                   <DropdownMenuItem 
                     onClick={(e) => { 
                       e.stopPropagation(); 
