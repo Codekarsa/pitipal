@@ -110,7 +110,9 @@ Release in this order, because the new app cannot load pockets without the migra
 
 1. Apply the migration.
 2. Set the function secrets below, then deploy `billing` and `billing-webhook`.
-3. Deploy the frontend.
+3. Point the Sumopod and Polar webhooks at `billing-webhook`, as described below. Without
+   them a payment gives no access.
+4. Deploy the frontend.
 
 A payment option appears only when all of its secrets are set, so QRIS and cards can open
 separately. Set these as Supabase edge function secrets, never as frontend variables:

@@ -144,9 +144,13 @@ BEGIN
       RAISE EXCEPTION 'Planning future months is part of the paid plan.' USING ERRCODE = 'PT402';
     END IF;
     IF (NEW.name, NEW.base_budget_amount, NEW.pocket_type, NEW.month_year, NEW.recurring_rule)
-        IS DISTINCT FROM (OLD.name, OLD.base_budget_amount, OLD.pocket_type, OLD.month_year, OLD.recurring_rule)
-      AND OLD.id IN (SELECT public.locked_pockets(OLD.user_id, OLD.month_year)) THEN
-      RAISE EXCEPTION 'This pocket is locked on the free plan. Upgrade to use all your pockets.' USING ERRCODE = 'PT402';
+        IS DISTINCT FROM (OLD.name, OLD.base_budget_amount, OLD.pocket_type, OLD.month_year, OLD.recurring_rule) THEN
+      IF OLD.pocket_type = 'investment' THEN
+        RAISE EXCEPTION 'Investment tracking is part of the paid plan.' USING ERRCODE = 'PT402';
+      END IF;
+      IF OLD.id IN (SELECT public.locked_pockets(OLD.user_id, OLD.month_year)) THEN
+        RAISE EXCEPTION 'This pocket is locked on the free plan. Upgrade to use all your pockets.' USING ERRCODE = 'PT402';
+      END IF;
     END IF;
     IF (NEW.is_active, NEW.pocket_type, NEW.month_year, NEW.is_template)
         IS NOT DISTINCT FROM (OLD.is_active, OLD.pocket_type, OLD.month_year, OLD.is_template) THEN

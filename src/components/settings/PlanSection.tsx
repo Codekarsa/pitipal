@@ -124,7 +124,12 @@ export function PlanSection() {
 
   return (
     <div className="space-y-4">
-      {payment.data && (
+      {payment.isError ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] bg-accent/50 px-5 py-4 text-sm">
+          <p>We couldn't check your payment. If you paid, your plan still updates by itself.</p>
+          <Button variant="outline" size="sm" className="rounded-full bg-card" disabled={payment.isFetching} onClick={() => payment.refetch()}>Check again</Button>
+        </div>
+      ) : payment.data && (
         <p role="status" className="flex items-center gap-3 rounded-[1.5rem] bg-accent/50 px-5 py-4 text-sm">
           {payment.data === "completed" ? <><Check aria-hidden="true" className="h-4 w-4 shrink-0 text-success" />Payment received. Thank you!</>
             : payment.data === "pending" ? <><Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 animate-spin" />Confirming your payment. This can take a few minutes, and you can keep using Pitipal.</>
