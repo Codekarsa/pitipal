@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { initializeGA, trackPageView } from "@/lib/analytics";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,6 +11,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { CurrencySetup } from "@/components/auth/CurrencySetup";
 import { Button } from "@/components/ui/button";
 import { LandingPage } from "@/components/landing/LandingPage";
+import { preferredLandingLocale } from "@/components/landing/landingLocale";
 import { AboutPage } from "@/components/landing/AboutPage";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { Dashboard } from "@/components/dashboard/Dashboard";
@@ -120,8 +121,15 @@ function AppContent() {
       return <AboutPage onBack={() => setShowAbout(false)} />;
     }
     
+    const landingPath = location.pathname.replace(/\/+$/, "");
+    // Keep the query and hash so campaign links and /#faq survive the redirect
+    if (landingPath === "" && preferredLandingLocale() === "id") {
+      return <Navigate to={{ pathname: "/id", search: location.search, hash: location.hash }} replace />;
+    }
+
     return (
       <LandingPage 
+        locale={landingPath === "/id" ? "id" : "en"}
         onGetStarted={() => { setAuthInitialMode('landing'); setShowAuthForm(true); }}
         onSignIn={() => { setAuthInitialMode('signin'); setShowAuthForm(true); }}
         onAbout={() => setShowAbout(true)}
@@ -239,6 +247,8 @@ function AppContent() {
             </DashboardLayout>
           }
         />
+        {/* /id is the Indonesian landing page; signed-in users go to the dashboard */}
+        <Route path="/id" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </ErrorBoundary>

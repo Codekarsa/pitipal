@@ -44,7 +44,12 @@ test.afterEach(async () => {
   expect(error).toBeNull();
 });
 
+// These tests use the English landing page; a browser in an Indonesian time zone gets /id otherwise
+const pinEnglishLanding = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem("pitipal-landing-locale", "en"));
+
 async function signIn(page: Page) {
+  await pinEnglishLanding(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Get Started", exact: true }).click();
   await page.getByRole("button", { name: "Sign In", exact: true }).click();
@@ -196,6 +201,7 @@ test("signup explains confirmation only when required and supports correcting th
         : { ...fixture, identities: [] } }));
       await page.route("**/rest/v1/**", route => route.fulfill({ status: 200, json: route.request().url().includes("/profiles") ? null : [] }));
       await page.route("**/auth/v1/resend*", route => route.fulfill({ status: 200, json: {} }));
+      await pinEnglishLanding(page);
       await page.goto(process.env.E2E_BASE_URL!);
       await page.getByRole("button", { name: "Get Started", exact: true }).click();
       await page.getByRole("button", { name: "Sign Up", exact: true }).click();
