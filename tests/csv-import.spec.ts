@@ -40,6 +40,8 @@ test.beforeEach(async ({ page }) => {
       { user_id: id, name: 'Template only', month_year: '2026-11', is_template: true, budget_amount: 500000 },
     ]));
   }
+  // Pin the English landing page; a browser in an Indonesian time zone gets /id otherwise
+  await page.addInitScript(() => localStorage.setItem('pitipal-landing-locale', 'en'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Get Started', exact: true }).click();
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();

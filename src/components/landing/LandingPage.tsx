@@ -14,148 +14,69 @@ import {
   Upload,
   Wallet,
 } from "lucide-react";
+import { Fragment, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { landingCopy, type LandingLocale } from "./landingCopy";
+import { landingLanguages, saveLandingLocale } from "./landingLocale";
 
 interface LandingPageProps {
+  locale?: LandingLocale;
   onGetStarted: () => void;
   onSignIn: () => void;
   onAbout?: () => void;
 }
 
-const scenarios = [
-  {
-    value: "everyday",
-    label: "Everyday spending",
-    icon: Wallet,
-    title: "Little purchases. A clearer picture.",
-    description:
-      "Record a coffee, groceries, or your monthly bills. Give each expense a pocket so you know what’s left for the rest of the month.",
-    caption: "Example transactions · manually recorded",
-    rows: [
-      {
-        label: "Weekly groceries",
-        detail: "Groceries pocket",
-        amount: "− IDR 220,000",
-        icon: ReceiptText,
-      },
-      {
-        label: "Morning coffee",
-        detail: "Eating out pocket",
-        amount: "− IDR 30,000",
-        icon: ReceiptText,
-      },
-      {
-        label: "Monthly salary",
-        detail: "Income · separate from spending",
-        amount: "+ IDR 8,000,000",
-        icon: ArrowDownLeft,
-      },
-    ],
-    note: "Income and expenses stay separate. Your budget reflects what you record.",
+const scenarioIcons = {
+  everyday: { tab: Wallet, rows: [ReceiptText, ReceiptText, ArrowDownLeft] },
+  busy: { tab: Upload, rows: [Plus, Upload, Check] },
+  planning: {
+    tab: CalendarDays,
+    rows: [CalendarDays, CalendarDays, CalendarDays],
   },
-  {
-    value: "busy",
-    label: "Busy days",
-    icon: Upload,
-    title: "A busy week doesn’t need a busy spreadsheet.",
-    description:
-      "Enter several transactions together, or bring in a CSV file. Check dates, pockets, and totals before saving your records.",
-    caption: "Your catch-up checklist",
-    rows: [
-      {
-        label: "Add multiple transactions",
-        detail: "Keep your entries together",
-        amount: "01",
-        icon: Plus,
-      },
-      {
-        label: "Import a CSV",
-        detail: "Use a template or your own file",
-        amount: "02",
-        icon: Upload,
-      },
-      {
-        label: "Review before saving",
-        detail: "Check totals and flagged rows",
-        amount: "03",
-        icon: Check,
-      },
-    ],
-    note: "Use the original transaction dates when catching up on previous days.",
-  },
-  {
-    value: "planning",
-    label: "Months ahead",
-    icon: CalendarDays,
-    title: "Plan ahead. Leave room for real life.",
-    description:
-      "Copy a month’s budgets into the next three months, then adjust each month. Repeat the pockets that work without starting from scratch.",
-    caption: "Example three-month plan · base budgets",
-    rows: [
-      {
-        label: "Month one",
-        detail: "Groceries",
-        amount: "IDR 3,000,000",
-        icon: CalendarDays,
-      },
-      {
-        label: "Month two",
-        detail: "Groceries",
-        amount: "IDR 3,000,000",
-        icon: CalendarDays,
-      },
-      {
-        label: "Month three",
-        detail: "Groceries",
-        amount: "IDR 3,000,000",
-        icon: CalendarDays,
-      },
-    ],
-    note: "Carryover is confirmed when the month starts. It is not new income.",
-  },
-];
+};
+const scenarioKeys = Object.keys(
+  scenarioIcons,
+) as (keyof typeof scenarioIcons)[];
 
-const questions = [
-  {
-    question: "What is a budget pocket?",
-    answer:
-      "A pocket is an amount you set aside in your plan for something like groceries, rent, or eating out. Record expenses against it to see what remains. It does not move money between bank accounts.",
-  },
-  {
-    question: "Do I need to connect my bank?",
-    answer:
-      "No. Add transactions yourself or import them from a CSV file. Pitipal’s summaries depend on the records you enter; the remaining budget is not your bank balance.",
-  },
-  {
-    question: "Can I catch up on several days of transactions?",
-    answer:
-      "Yes. Use Add multiple for a batch of entries, or import a CSV for a larger list. Keep each transaction’s original date and review the totals before saving.",
-  },
-  {
-    question: "What happens to last month’s unused budget?",
-    answer:
-      "Choose a rollover rule for your pocket: reset, carry over, or carry a percentage. With carryover, this month’s allowance is its base budget plus the eligible unused amount—not automatically double. For example, a 3M base plus 500k carried over gives you 3.5M to spend. Carryover is not income.",
-  },
-  {
-    question: "Is Pitipal free and open source?",
-    answer:
-      "The software is open source under the AGPL-3.0 license, so you can host it yourself for free. Hosting, support, and data practices depend on the deployment; read the privacy and usage information before entering sensitive data.",
-  },
-  {
-    question: "What does it cost to use Pitipal here?",
-    answer:
-      "Every account starts with 30 days of everything, without a credit card. After that you can stay on the free plan: 3 spending pockets a month, 3 months of history, and unlimited transactions added one at a time. The paid plan brings back unlimited pockets, all your history, CSV import, future months, and credit card and investment tracking. Your records are always kept, and export works on every plan.",
-  },
-];
+const withBreaks = (lines: string[]) =>
+  lines.map((line, index) => (
+    <Fragment key={line}>
+      {index > 0 && <br />}
+      {line}
+    </Fragment>
+  ));
 
 export function LandingPage({
+  locale = "en",
   onGetStarted,
   onSignIn,
   onAbout,
 }: LandingPageProps) {
+  const copy = landingCopy[locale];
+  const scenarios = scenarioKeys.map((value) => {
+    const scenario = copy.situations.scenarios[value];
+    return {
+      ...scenario,
+      value,
+      icon: scenarioIcons[value].tab,
+      rows: scenario.rows.map((row, index) => ({
+        ...row,
+        icon: scenarioIcons[value].rows[index],
+      })),
+    };
+  });
   const primaryButton =
     "rounded-lg bg-[hsl(0_0%_8%)] text-white shadow-sm hover:bg-[hsl(0_0%_20%)] focus-visible:ring-[hsl(15_75%_45%)]";
+
+  // index.html declares English; screen readers need the page's real language
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    return () => {
+      document.documentElement.lang = "en";
+    };
+  }, [locale]);
 
   return (
     <div className="min-h-screen bg-[hsl(30_20%_96%)] text-[hsl(0_0%_8%)] selection:bg-[hsl(15_90%_86%)] [&_a]:focus-visible:outline-offset-4">
@@ -163,7 +84,7 @@ export function LandingPage({
         href="#landing-main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
       >
-        Skip to content
+        {copy.skipToContent}
       </a>
 
       <div className="relative isolate overflow-hidden">
@@ -175,7 +96,7 @@ export function LandingPage({
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
           <a
             href="#"
-            aria-label="Pitipal home"
+            aria-label={copy.homeLabel}
             className="flex shrink-0 items-center gap-2 font-semibold tracking-tight sm:text-lg"
           >
             <img
@@ -185,54 +106,74 @@ export function LandingPage({
               height="32"
               className="rounded-lg"
             />
-            Pitipal
+            {/* Below 375px the language switch needs the wordmark's room */}
+            <span className="max-[374px]:hidden">Pitipal</span>
           </a>
           <nav
-            aria-label="Main navigation"
+            aria-label={copy.mainNavLabel}
             className="hidden items-center gap-7 text-sm md:flex"
           >
             <a
               href="#how-it-works"
               className="transition-colors hover:text-[hsl(15_70%_38%)]"
             >
-              How it works
+              {copy.nav.howItWorks}
             </a>
             <a
               href="#features"
               className="transition-colors hover:text-[hsl(15_70%_38%)]"
             >
-              Features
+              {copy.nav.features}
             </a>
             <a
               href="#faq"
               className="transition-colors hover:text-[hsl(15_70%_38%)]"
             >
-              FAQs
+              {copy.nav.faq}
             </a>
             {onAbout && (
               <button
                 onClick={onAbout}
                 className="rounded-sm hover:underline focus-visible:outline-offset-4"
               >
-                About
+                {copy.nav.about}
               </button>
             )}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <nav
+              aria-label={copy.languageLabel}
+              className="flex rounded-lg border border-white/70 bg-white/55 p-0.5 text-xs font-medium"
+            >
+              {landingLanguages.map((language) => (
+                <Link
+                  key={language.locale}
+                  to={language.path}
+                  lang={language.locale}
+                  hrefLang={language.locale}
+                  aria-current={language.locale === locale ? "true" : undefined}
+                  onClick={() => saveLandingLocale(language.locale)}
+                  className="flex h-8 items-center rounded-md px-2 text-[hsl(0_0%_38%)] transition-colors hover:text-black aria-[current=true]:bg-white aria-[current=true]:text-black aria-[current=true]:shadow-sm"
+                >
+                  {language.code}
+                  <span className="sr-only"> ({language.name})</span>
+                </Link>
+              ))}
+            </nav>
             <Button
               onClick={onSignIn}
               variant="ghost"
               size="sm"
               className="px-2 text-xs hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
             >
-              Sign In
+              {copy.signIn}
             </Button>
             <Button
               onClick={onGetStarted}
               size="sm"
               className={`${primaryButton} px-2.5 text-xs sm:px-4 sm:text-sm`}
             >
-              Get Started
+              {copy.getStarted}
             </Button>
           </div>
         </header>
@@ -247,29 +188,26 @@ export function LandingPage({
                 aria-hidden="true"
                 className="h-3.5 w-3.5 text-[hsl(15_75%_45%)]"
               />{" "}
-              A little clarity for your everyday money
+              {copy.hero.badge}
             </p>
             <h1
               id="hero-title"
               className="mx-auto mt-5 max-w-3xl text-[clamp(1.75rem,8.5vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.045em] sm:text-6xl lg:text-[4.5rem]"
             >
-              Know what’s left.
-              <br />
-              Enjoy what’s next.
+              {withBreaks(copy.hero.title)}
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[hsl(0_0%_38%)] sm:text-lg">
-              Set budgets for your priorities. Record your spending, see what
-              remains, and make room for what matters.
+              {copy.hero.description}
             </p>
             <Button
               onClick={onGetStarted}
               size="lg"
               className={`${primaryButton} mt-7 h-12 px-6 text-sm`}
             >
-              Get started free <ArrowUpRight aria-hidden="true" />
+              {copy.getStartedFree} <ArrowUpRight aria-hidden="true" />
             </Button>
             <p className="mt-3 text-xs text-[hsl(0_0%_40%)]">
-              No credit card. No bank connection required.
+              {copy.hero.reassurance}
             </p>
 
             <figure className="mx-auto mt-10 max-w-5xl text-left sm:mt-14">
@@ -282,13 +220,13 @@ export function LandingPage({
                       <span className="h-2 w-2 rounded-full bg-[hsl(155_35%_71%)]" />
                     </div>
                     <span className="text-[10px] text-[hsl(0_0%_40%)] sm:text-xs">
-                      A look inside Pitipal · example data
+                      {copy.hero.previewLabel}
                     </span>
                     <span aria-hidden="true" className="w-8" />
                   </div>
                   <img
                     src="/landing-dashboard.webp"
-                    alt="Pitipal dashboard example showing remaining budget, separate income and spending cards, a monthly trend chart, and recent transactions."
+                    alt={copy.hero.previewAlt}
                     width="1800"
                     height="1215"
                     fetchPriority="high"
@@ -297,15 +235,14 @@ export function LandingPage({
                 </div>
               </div>
               <figcaption className="mt-3 text-center text-xs leading-relaxed text-[hsl(0_0%_40%)]">
-                Illustrative account, not live financial data. Your totals
-                depend on the transactions you record.
+                {copy.hero.previewCaption}
               </figcaption>
             </figure>
             <div className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-xs text-[hsl(0_0%_35%)] sm:mt-10 sm:text-sm">
               {[
-                { icon: Wallet, label: "Budgets that make sense" },
-                { icon: Upload, label: "CSV import & export" },
-                { icon: Github, label: "Open source, by design" },
+                { icon: Wallet, label: copy.hero.highlights.budgets },
+                { icon: Upload, label: copy.hero.highlights.csv },
+                { icon: Github, label: copy.hero.highlights.openSource },
               ].map(({ icon: Icon, label }) => (
                 <span key={label} className="inline-flex items-center gap-2">
                   <Icon
@@ -327,36 +264,20 @@ export function LandingPage({
               <div className="grid gap-7 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
                 <div>
                   <span className="rounded-full bg-white px-3 py-1 text-xs">
-                    A simpler starting point
+                    {copy.how.badge}
                   </span>
                   <h2
                     id="how-title"
                     className="mt-4 max-w-sm text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
                   >
-                    Less money guesswork.
-                    <br />
-                    More everyday confidence.
+                    {withBreaks(copy.how.title)}
                   </h2>
                   <p className="mt-4 max-w-sm text-sm leading-relaxed text-[hsl(0_0%_40%)]">
-                    You don’t need a perfect spreadsheet. Start with one pocket
-                    and one transaction.
+                    {copy.how.description}
                   </p>
                 </div>
                 <ol className="divide-y divide-black/10">
-                  {[
-                    {
-                      title: "Choose your currency",
-                      text: "Set up your account with the currency you use every day.",
-                    },
-                    {
-                      title: "Give your money a plan",
-                      text: "Create pockets for groceries, rent, or your next adventure.",
-                    },
-                    {
-                      title: "Record it. See what’s left.",
-                      text: "Add your first transaction and watch your pocket update.",
-                    },
-                  ].map(({ title, text }, index) => (
+                  {copy.how.steps.map(({ title, text }, index) => (
                     <li
                       key={title}
                       className="flex gap-4 py-5 first:pt-0 last:pb-0"
@@ -384,28 +305,20 @@ export function LandingPage({
               <div className="grid items-center gap-9 md:grid-cols-2 lg:gap-16">
                 <div>
                   <span className="inline-flex items-center gap-2 text-xs text-[hsl(15_70%_38%)]">
-                    <Layers3 aria-hidden="true" className="h-4 w-4" />A place
-                    for every priority
+                    <Layers3 aria-hidden="true" className="h-4 w-4" />
+                    {copy.pockets.eyebrow}
                   </span>
                   <h2
                     id="pockets-title"
                     className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
                   >
-                    Your budget.
-                    <br />
-                    In little, useful pockets.
+                    {withBreaks(copy.pockets.title)}
                   </h2>
                   <p className="mt-4 max-w-md text-sm leading-relaxed text-[hsl(0_0%_40%)]">
-                    A pocket is a spending limit, not another bank account. Give
-                    each priority an amount, then see what’s still available as
-                    you go.
+                    {copy.pockets.description}
                   </p>
                   <ul className="mt-6 space-y-3 text-sm">
-                    {[
-                      "See budget, spending, and remaining at a glance",
-                      "Repeat monthly without rebuilding your plan",
-                      "Choose how unused budget rolls over",
-                    ].map((text) => (
+                    {copy.pockets.points.map((text) => (
                       <li key={text} className="flex gap-2.5">
                         <Check
                           aria-hidden="true"
@@ -419,7 +332,7 @@ export function LandingPage({
                     href="#situations"
                     className="mt-7 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-medium underline decoration-black/25 underline-offset-4 hover:decoration-black"
                   >
-                    Find your rhythm{" "}
+                    {copy.pockets.link}{" "}
                     <ArrowDown aria-hidden="true" className="h-4 w-4" />
                   </a>
                 </div>
@@ -433,15 +346,17 @@ export function LandingPage({
                         />
                       </span>
                       <span className="rounded-full bg-[hsl(145_30%_94%)] px-2.5 py-1 text-xs text-[hsl(155_35%_28%)]">
-                        Monthly pocket
+                        {copy.pockets.card.badge}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-lg font-semibold">Groceries</h3>
+                    <h3 className="mt-5 text-lg font-semibold">
+                      {copy.pockets.card.name}
+                    </h3>
                     <p className="mt-1 text-xs text-[hsl(0_0%_40%)]">
-                      Left to spend
+                      {copy.pockets.card.leftLabel}
                     </p>
                     <p className="mt-2 whitespace-nowrap text-[clamp(1.25rem,5vw,2rem)] font-semibold tracking-tight">
-                      IDR 2,750,000
+                      {copy.pockets.card.left}
                     </p>
                     <div
                       aria-hidden="true"
@@ -451,19 +366,25 @@ export function LandingPage({
                     </div>
                     <dl className="mt-5 space-y-3 text-xs sm:text-sm">
                       <div className="flex flex-wrap justify-between gap-1">
-                        <dt className="text-[hsl(0_0%_40%)]">Monthly budget</dt>
-                        <dd className="font-medium">IDR 3,000,000</dd>
+                        <dt className="text-[hsl(0_0%_40%)]">
+                          {copy.pockets.card.budgetLabel}
+                        </dt>
+                        <dd className="font-medium">
+                          {copy.pockets.card.budget}
+                        </dd>
                       </div>
                       <div className="flex flex-wrap justify-between gap-1">
                         <dt className="text-[hsl(0_0%_40%)]">
-                          Spending recorded
+                          {copy.pockets.card.spentLabel}
                         </dt>
-                        <dd className="font-medium">IDR 250,000</dd>
+                        <dd className="font-medium">
+                          {copy.pockets.card.spent}
+                        </dd>
                       </div>
                     </dl>
                   </div>
                   <figcaption className="mt-4 text-center text-xs leading-relaxed text-[hsl(0_0%_35%)]">
-                    Example only · 3M budget − 250k spent = 2.75M left
+                    {copy.pockets.card.caption}
                   </figcaption>
                 </figure>
               </div>
@@ -476,19 +397,18 @@ export function LandingPage({
             >
               <div className="mx-auto max-w-xl text-center">
                 <span className="rounded-full bg-white px-3 py-1 text-xs">
-                  Made for your kind of month
+                  {copy.situations.badge}
                 </span>
                 <h2
                   id="situations-title"
                   className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
                 >
-                  A little structure.
-                  <br />A lot of flexibility.
+                  {withBreaks(copy.situations.title)}
                 </h2>
               </div>
               <Tabs defaultValue="everyday" className="mt-8">
                 <TabsList
-                  aria-label="Budgeting situations"
+                  aria-label={copy.situations.tabsLabel}
                   className="mx-auto grid h-auto w-full grid-cols-1 gap-1.5 rounded-2xl bg-white/65 p-2 sm:max-w-2xl sm:grid-cols-3"
                 >
                   {scenarios.map(({ value, label, icon: Icon }) => (
@@ -521,7 +441,8 @@ export function LandingPage({
                             onClick={onGetStarted}
                             className={`${primaryButton} mt-6`}
                           >
-                            Get started free <ArrowUpRight aria-hidden="true" />
+                            {copy.getStartedFree}{" "}
+                            <ArrowUpRight aria-hidden="true" />
                           </Button>
                         </div>
                         <div className="min-w-0 rounded-2xl bg-[hsl(30_20%_97%)] p-4 sm:p-5">
@@ -574,17 +495,17 @@ export function LandingPage({
             >
               <div className="text-center">
                 <span className="rounded-full bg-white px-3 py-1 text-xs">
-                  A few things worth knowing
+                  {copy.faq.badge}
                 </span>
                 <h2
                   id="faq-title"
                   className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
-                  Good questions. Clear answers.
+                  {copy.faq.title}
                 </h2>
               </div>
               <div className="mt-8 divide-y divide-black/10 border-y border-black/10">
-                {questions.map(({ question, answer }) => (
+                {copy.faq.questions.map(({ question, answer }) => (
                   <details key={question} className="group py-1">
                     <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-left text-sm font-medium focus-visible:outline-offset-4 [&::-webkit-details-marker]:hidden sm:text-base">
                       {question}
@@ -600,16 +521,16 @@ export function LandingPage({
                 ))}
               </div>
               <p className="mt-5 text-center text-xs leading-relaxed text-[hsl(0_0%_40%)]">
-                Your data matters. Read our{" "}
+                {copy.faq.privacyBefore}
                 <a
                   href="/privacy.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-2"
                 >
-                  privacy information (new tab)
-                </a>{" "}
-                before getting started.
+                  {copy.faq.privacyLink}
+                </a>
+                {copy.faq.privacyAfter}
               </p>
             </section>
 
@@ -625,20 +546,17 @@ export function LandingPage({
                   id="start-title"
                   className="mx-auto mt-5 max-w-xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
                 >
-                  Make a little room
-                  <br />
-                  for peace of mind.
+                  {withBreaks(copy.closing.title)}
                 </h2>
                 <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[hsl(0_0%_38%)]">
-                  Start with your currency, one pocket, and your first
-                  transaction. Build a plan that feels like you.
+                  {copy.closing.description}
                 </p>
                 <Button
                   onClick={onGetStarted}
                   size="lg"
                   className={`${primaryButton} mt-6 text-sm`}
                 >
-                  Get started free <ArrowRight aria-hidden="true" />
+                  {copy.getStartedFree} <ArrowRight aria-hidden="true" />
                 </Button>
               </div>
             </section>
@@ -662,11 +580,11 @@ export function LandingPage({
                 Pitipal
               </a>
               <p className="mt-2 text-xs text-[hsl(0_0%_40%)]">
-                A little more clarity. A little more control.
+                {copy.footer.tagline}
               </p>
             </div>
             <nav
-              aria-label="Data and usage information"
+              aria-label={copy.footer.navLabel}
               className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[hsl(0_0%_35%)]"
             >
               <a
@@ -676,7 +594,8 @@ export function LandingPage({
                 className="inline-flex items-center gap-1.5 hover:underline"
               >
                 <Github aria-hidden="true" className="h-3.5 w-3.5" />
-                Source on GitHub<span className="sr-only"> (new tab)</span>
+                {copy.footer.source}
+                <span className="sr-only">{copy.footer.newTab}</span>
               </a>
               <a
                 href="/privacy.html"
@@ -684,7 +603,7 @@ export function LandingPage({
                 rel="noopener noreferrer"
                 className="hover:underline"
               >
-                Privacy information (new tab)
+                {copy.footer.privacy}
               </a>
               <a
                 href="/usage.html"
@@ -692,20 +611,20 @@ export function LandingPage({
                 rel="noopener noreferrer"
                 className="hover:underline"
               >
-                Usage information (new tab)
+                {copy.footer.usage}
               </a>
               {onAbout && (
                 <button
                   onClick={onAbout}
                   className="rounded-sm hover:underline"
                 >
-                  About Pitipal
+                  {copy.footer.about}
                 </button>
               )}
             </nav>
           </div>
           <p className="mt-6 text-xs text-[hsl(0_0%_45%)]">
-            Open-source software · AGPL-3.0
+            {copy.footer.license}
           </p>
         </footer>
       </div>

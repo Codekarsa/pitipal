@@ -23,6 +23,8 @@ async function checked<T>(request: PromiseLike<{ data: T; error: unknown }>): Pr
   return result.data;
 }
 async function signIn(page: Page) {
+  // Pin the English landing page; a browser in an Indonesian time zone gets /id otherwise
+  await page.addInitScript(() => localStorage.setItem('pitipal-landing-locale', 'en'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Get Started', exact: true }).click();
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
