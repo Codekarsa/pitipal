@@ -114,8 +114,8 @@ export function AddInvestmentAccountDialog({ open, onOpenChange, editingAccount 
       toast.success(editingAccount ? "Account updated successfully" : "Account added successfully");
       onOpenChange(false);
     },
-    onError: () => {
-      toast.error("Failed to save account");
+    onError: (error) => {
+      toast.error(`Failed to save account: ${error.message}`);
     },
   });
 

@@ -145,7 +145,7 @@ const questions = [
   {
     question: "What does it cost to use Pitipal here?",
     answer:
-      "Every account starts with 30 days of everything, without a credit card. After that you can stay on the free plan: 3 spending pockets a month, 3 months of history, and unlimited transactions added one at a time. The paid plan brings back unlimited pockets, all your history, CSV import, future months, and credit card and investment tracking. Your records are always kept, and you can export all of them on any plan.",
+      "Every account starts with 30 days of everything, without a credit card. After that you can stay on the free plan: 3 spending pockets a month, 3 months of history, and unlimited transactions added one at a time. The paid plan brings back unlimited pockets, all your history, CSV import, future months, and credit card and investment tracking. Your records are always kept, and export works on every plan.",
   },
 ];
 

@@ -23,7 +23,7 @@ const features: [name: string, free: string | boolean, paid: string | boolean][]
   ["Add multiple and CSV import", false, true],
   ["Plan future months", false, true],
   ["Credit card and investment tracking", "View only", true],
-  ["Export all your data", true, true],
+  ["Export your data", true, true],
 ];
 
 async function callBilling<T>(body: { action: string; option?: string }): Promise<T> {
@@ -70,7 +70,8 @@ export function PlanSection() {
       return data?.status ?? "failed";
     },
     enabled: !!user && !!checkout,
-    refetchInterval: query => query.state.data && query.state.data !== "pending" ? false : 3000,
+    // A payment can still complete after its link was reported expired.
+    refetchInterval: query => query.state.data === "completed" ? false : 3000,
   });
   useEffect(() => {
     if (payment.data !== "completed") return;

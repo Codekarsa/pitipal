@@ -130,13 +130,19 @@ GRANT EXECUTE ON FUNCTION public.get_my_plan(), public.get_my_locked_pockets(tex
 -- locked pockets keep repeating and are ready the moment someone upgrades.
 CREATE FUNCTION public.enforce_pocket_limits() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE used integer;
+DECLARE
+  used integer;
+  -- The next month starts up to 14 hours early in the earliest time zone.
+  this_month text := to_char((now() AT TIME ZONE 'UTC') + interval '14 hours', 'YYYY-MM');
 BEGIN
   IF coalesce(auth.role(), '') <> 'authenticated' OR public.has_full_access(NEW.user_id) THEN
     RETURN NEW;
   END IF;
 
   IF TG_OP = 'UPDATE' THEN
+    IF NEW.base_budget_amount IS DISTINCT FROM OLD.base_budget_amount AND NEW.month_year > this_month THEN
+      RAISE EXCEPTION 'Planning future months is part of the paid plan.' USING ERRCODE = 'PT402';
+    END IF;
     IF (NEW.name, NEW.base_budget_amount, NEW.pocket_type, NEW.month_year, NEW.recurring_rule)
         IS DISTINCT FROM (OLD.name, OLD.base_budget_amount, OLD.pocket_type, OLD.month_year, OLD.recurring_rule)
       AND OLD.id IN (SELECT public.locked_pockets(OLD.user_id, OLD.month_year)) THEN
@@ -153,8 +159,7 @@ BEGIN
     RAISE EXCEPTION 'Investment tracking is part of the paid plan.' USING ERRCODE = 'PT402';
   END IF;
   IF coalesce(NEW.is_template, false) THEN RETURN NEW; END IF;
-  -- The next month starts up to 14 hours early in the earliest time zone.
-  IF NEW.month_year > to_char((now() AT TIME ZONE 'UTC') + interval '14 hours', 'YYYY-MM') THEN
+  IF NEW.month_year > this_month THEN
     RAISE EXCEPTION 'Planning future months is part of the paid plan.' USING ERRCODE = 'PT402';
   END IF;
   -- Preparing the month of a pocket that already repeats is not a new pocket.
@@ -210,7 +215,9 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER plan_requires_full_access BEFORE INSERT OR UPDATE ON public.credit_card_accounts
+-- Correcting an old card transaction also adjusts the card's current_balance, so that column stays open.
+CREATE TRIGGER plan_requires_full_access BEFORE INSERT OR UPDATE OF account_name, institution_name, card_type,
+  credit_limit, minimum_payment, apr, due_date, account_number, notes, is_active ON public.credit_card_accounts
 FOR EACH ROW EXECUTE FUNCTION public.require_full_access();
 CREATE TRIGGER plan_requires_full_access BEFORE INSERT OR UPDATE ON public.investment_accounts
 FOR EACH ROW EXECUTE FUNCTION public.require_full_access();

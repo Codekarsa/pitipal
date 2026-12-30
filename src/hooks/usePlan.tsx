@@ -29,6 +29,7 @@ export function usePlan() {
       return data as unknown as Plan;
     },
     enabled: !!user,
+    refetchInterval: 5 * 60 * 1000, // Access can run out while the app stays open.
   });
   // The database enforces the limits, so a slow or failed read never blocks a paying user.
   const fullAccess = plan?.full_access ?? true;

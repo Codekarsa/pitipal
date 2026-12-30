@@ -99,6 +99,8 @@ Deno.serve(async (req) => {
     // The card is first charged when the trial or prepaid time runs out.
     const until = Math.max(...[plan.data.trial_ends_at, plan.data.paid_until].map(value => value ? Date.parse(value) : 0))
     const daysLeft = Math.ceil((until - Date.now()) / 86400000)
+    // Polar's longest trial. A shorter one would charge the card too early.
+    if (daysLeft > 1000) return reply({ error: 'You already have more than 1,000 paid days left. Add a card later.' }, 409)
     const checkout = await polar('/v1/checkouts/', {
       products: [polarProduct],
       external_customer_id: user.id,

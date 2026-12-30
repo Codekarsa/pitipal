@@ -11,7 +11,8 @@ import { Combobox } from "@/components/ui/combobox";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/components/auth/useAuth";
-import { usePlan } from "@/hooks/usePlan";
+import { Link } from "react-router-dom";
+import { PLAN_PATH, usePlan } from "@/hooks/usePlan";
 import { useToast } from "@/hooks/use-toast";
 import { withRetry, handleError, showSuccessMessage } from "@/lib/error-utils";
 import { analytics } from "@/lib/analytics";
@@ -122,6 +123,7 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
 
   // On the free plan, offer only what can be saved, plus whatever this record already uses.
   const { fullAccess } = usePlan();
+  const investmentLocked = !fullAccess && type === 'investment';
   const transactionMonth = date.slice(0, 7);
   const { data: lockedPockets } = useQuery({
     queryKey: ["locked-pockets", user?.id, transactionMonth],
@@ -289,12 +291,13 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
     }
   }, [open, editingTransaction]);
 
-  // A date/type change must never keep a pocket from the wrong month or type.
+  // Never keep a pocket from the wrong month or type, or one that turns out to be locked.
   useEffect(() => {
     if (!pocketId || !allPockets.length) return;
     const pocket = allPockets.find(p => p.id === pocketId);
-    if (!pocket || pocket.month_year !== date.slice(0, 7) || pocket.pocket_type !== type) setPocketId("");
-  }, [date, type, allPockets, pocketId]);
+    if (!pocket || pocket.month_year !== date.slice(0, 7) || pocket.pocket_type !== type
+      || (!fullAccess && lockedPockets?.includes(pocketId) && pocketId !== editingTransaction?.pocket_id)) setPocketId("");
+  }, [date, type, allPockets, pocketId, fullAccess, lockedPockets, editingTransaction]);
 
   const fetchCategories = async () => {
     try {
@@ -681,6 +684,8 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
               </RadioGroup>
           </div>
 
+          {investmentLocked && <p role="status" className="rounded-2xl bg-accent/50 px-4 py-3 text-sm">Investment tracking is part of the paid plan. You can still view and delete this record. <Link to={PLAN_PATH} className="font-medium underline">See plans</Link></p>}
+
           <div className="space-y-2">
             <Label htmlFor="pocket">Budget Pocket</Label>
             <p className="text-xs text-muted-foreground">Which budget should this count toward? A category describes the purchase; a pocket tracks its budget.</p>
@@ -1014,6 +1019,7 @@ export function TransactionDialog({ open, onOpenChange, onSuccess, onSaved, init
             </Button>
             <Button type="submit" variant="hero" disabled={
               loading || 
+              investmentLocked ||
               !category || 
               (type === 'investment' ? (!selectedAssetId || !quantity || !pricePerUnit) : !amount)
             }>

@@ -38,7 +38,7 @@ const plan = async (client: SupabaseClient) => (await client.rpc('get_my_plan'))
 const daysLeft = (date: string) => Math.round((Date.parse(date) - Date.now()) / 86400000)
 
 const { current, next } = (await db.query(`select to_char(now() at time zone 'utc','YYYY-MM') current,
-  to_char((now() at time zone 'utc')+interval '1 month 1 day','YYYY-MM') next`)).rows[0]
+  to_char(date_trunc('month',(now() at time zone 'utc')+interval '14 hours')+interval '1 month','YYYY-MM') next`)).rows[0]
 // The same two-row insert the Create Pocket dialog sends.
 async function addPocket(client: SupabaseClient, user_id: string, name: string, over: object = {}) {
   const root = randomUUID(), id = randomUUID()
@@ -116,7 +116,10 @@ test('plans, limits and billing', async t => {
       assert.equal(card.error, null)
       const bought = (await spend(client, id, { credit_card_account_id: card.data!.id })).data!
       await addPocket(client, id, 'A')
+      const planned = await addPocket(client, id, 'Planned', { month_year: next })
+      assert.equal(planned.error, null)
       await endTrial(id)
+      assert.match((await client.rpc('set_monthly_pocket_budget', { pocket_id: planned.id, base_amount: 5 })).error!.message, /future months/)
       assert.match((await spend(client, id, { credit_card_account_id: card.data!.id })).error!.message, /paid plan/)
       assert.match((await spend(client, id, { type: 'investment' })).error!.message, /paid plan/)
       assert.match((await client.from('credit_card_accounts').update({ account_name: 'X' }).eq('id', card.data!.id)).error!.message, /paid plan/)
@@ -124,6 +127,7 @@ test('plans, limits and billing', async t => {
       assert.match((await client.rpc('plan_budget_months', { source_month: current, target_months: [next] })).error!.message, /future months/)
       assert.match((await addPocket(client, id, 'Later', { month_year: next })).error!.message, /future months/)
       assert.equal((await client.from('transactions').update({ amount: 11 }).eq('id', bought.id)).error, null)
+      assert.equal((await client.from('credit_card_accounts').update({ current_balance: 11 }).eq('id', card.data!.id)).error, null)
       assert.equal((await client.from('credit_card_accounts').select('id')).data!.length, 1)
       assert.equal((await client.from('transactions').delete().eq('id', bought.id)).error, null)
       assert.equal((await client.from('credit_card_accounts').delete().eq('id', card.data!.id)).error, null)
