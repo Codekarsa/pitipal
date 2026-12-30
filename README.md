@@ -6,7 +6,8 @@ A money app with pockets, spend tracking, and investment tracking. Live at [piti
 
 - Vite, React 18, TypeScript
 - Tailwind CSS and shadcn/ui
-- Supabase: auth, Postgres, and the `monthly-rollover` edge function
+- Supabase: auth, Postgres, and the `monthly-rollover`, `billing`, and `billing-webhook` edge functions
+- Payments: Sumopod for QRIS, Polar for cards
 - Hosted on Cloudflare
 
 ## Local development
@@ -38,7 +39,7 @@ process environment when Vite starts or builds (see `vite.config.ts`). See
 - `src/components/<feature>/`: UI grouped by feature (auth, dashboard, pockets, portfolio, transactions, settings, landing); `src/components/ui/` holds shadcn components
 - `src/pages/`, `src/hooks/`, `src/lib/`, `src/utils/`
 - `src/integrations/supabase/`: client and generated types
-- `supabase/migrations/`, `supabase/seed.sql`, `supabase/functions/monthly-rollover/`
+- `supabase/migrations/`, `supabase/seed.sql`, `supabase/functions/`
 - `scripts/`: database sync and audit scripts
 - `tests/`: Playwright specs and database tests
 
@@ -94,3 +95,41 @@ and CSV validation/mapping/retries. With the same local credentials plus
 `npx tsx --test tests/monthly-budget.test.ts` for the real database/RPC and edge-handler
 regressions. All fixtures are disposable; these tests reject non-loopback backends.
 Use `npx vite build` for a frontend-only build; `npm run build` also invokes DB sync.
+
+## Plans and payments
+
+Every account gets 30 days of everything, then moves to the free plan unless it pays.
+Existing accounts start their 30 days when
+`supabase/migrations/20261230000000_plans_and_billing.sql` is applied. The database
+enforces the pocket, future-month, card and investment limits. Only the app applies the
+3-month history, bulk entry and CSV import limits: export and card debt need the older
+rows, and the database cannot tell a bulk save from single ones. No plan change deletes
+records.
+
+Release in this order, because the new app cannot load pockets without the migration:
+
+1. Apply the migration.
+2. Set the function secrets below, then deploy `billing` and `billing-webhook`.
+3. Deploy the frontend.
+
+A payment option appears only when all of its secrets are set, so QRIS and cards can open
+separately. Set these as Supabase edge function secrets, never as frontend variables:
+
+| Secret | Value |
+| --- | --- |
+| `APP_URL` | The app's address, without a trailing slash |
+| `SUMOPOD_API_KEY`, `SUMOPOD_WEBHOOK_SECRET` | From the Sumopod project; the webhook secret is the Signing Secret (`whsec_...`) |
+| `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET` | From the Polar organization; the product is the yearly plan |
+| `SUMOPOD_API_URL` | Sandbox only: `https://api-pay-sandbox.sumopod.com` |
+| `POLAR_API_URL` | Sandbox only: `https://sandbox-api.polar.sh` |
+
+Point the Sumopod webhook at `<SUPABASE_URL>/functions/v1/billing-webhook/sumopod`. In
+Polar, add a webhook with API version `2026-10` and all `subscription.*` events at
+`<SUPABASE_URL>/functions/v1/billing-webhook/polar`.
+
+Prices live in `supabase/functions/billing/index.ts`. The app reads them from there,
+and the Polar product must charge the same amount as `cardAmount`.
+
+`npx tsx --test tests/plans-billing.test.ts` checks the limits, payments and
+subscription events against local Supabase, with the same variables as the monthly
+budget tests.

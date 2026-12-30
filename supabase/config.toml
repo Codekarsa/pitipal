@@ -2,3 +2,9 @@ project_id = "nhqlaikoiyqmwsxqjorn"
 
 [functions.monthly-rollover]
 verify_jwt = false
+
+[functions.billing]
+verify_jwt = false
+
+[functions.billing-webhook]
+verify_jwt = false
